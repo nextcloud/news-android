@@ -171,7 +171,7 @@
     <string name="dialog_clearing_cache">Zwischenspeicher wird geleert</string>
     <string name="dialog_clearing_cache_please_wait">Zwischenspeicher wird geleert. Bitte warten …</string>
     <string name="reset_cache_unsaved_changes">Es gibt nicht synchronisierte Änderungen. Möchten Sie dennoch den Zwischenspeicher leeren?</string>
-    <string name="warning">Warnung</string>
+    <string name="warning">Achtung</string>
     <string name="pref_title_AutoSyncOnStart">Beim Start synchronisieren</string>
     <string name="pref_title_ShowOnlyUnread">Nur ungelesene Artikel anzeigen</string>
     <string name="pref_title_DisableHostnameVerification">Hostnamen-Nachweis deaktivieren</string>
