@@ -10,12 +10,14 @@
     <string name="do_you_want_to_download_without_wifi">Voleu baixar les imatges sense una connexió Wi-Fi?</string>
     <string name="current_version">Esteu fent servir la versió %s</string>
     <string name="widget_header">Notícies Nextcloud</string>
+    <string name="message_bar_scroll_top">Recarrega i desplaça\'t a dalt de tot</string>
     <plurals name="message_bar_new_articles_available">
         <item quantity="one">%d ítem de notícia disponible</item>
         <item quantity="other">%d nous elements disponibles</item>
     </plurals>
     <string name="message_bar_reload">Recarrega</string>
     <string name="allUnreadFeeds">Tots els elements no llegits</string>
+    <string name="allItems">Tots els articles locals</string>
     <string name="starredFeeds">Elements destacats</string>
     <string name="downloadedPodcasts">Podcasts descarregats</string>
     <string name="title_activity_new_feed">Afegeix un nou canal</string>
@@ -83,6 +85,7 @@
     <string name="action_feed_rename">Reanomena el canal</string>
     <string name="action_feed_move">Mou el canal</string>
     <string name="action_feed_notification_settings">Paràmetres de les notificacions</string>
+    <string name="action_feed_open_in">Paràmetres d\'obertura</string>
     <string name="action_feed_open_in_general_setting">Utilitza la configuració general</string>
     <string name="action_feed_open_in_detailed_view">Vista detallada</string>
     <string name="feed_remove_button">Suprimeix</string>
@@ -123,6 +126,12 @@
     <string name="error_field_required">Aquest camp és obligatori</string>
     <string name="error_invalid_url">L\'URL és incorrecte</string>
 
+    <!--Snackbar Messages -->
+    <plurals name="marked_as_read_message">
+        <item quantity="one">S\'ha marcat %d element com a llegit</item>
+        <item quantity="other">S\'han marcat %d elements com a llegits</item>
+    </plurals>
+
     <!-- Toast Messages -->
     <plurals name="toast_downloaded_x_items">
         <item quantity="one">Descarregat %d element antic</item>
@@ -152,6 +161,9 @@
 
     <string name="pref_title_general_search_in">Cerca-hi</string>
 
+    <string name="pref_title_tts_settings">Motor de síntesi i veu</string>
+    <string name="pref_summary_tts_settings">Obre els paràmetres del sistema per a triar el motor i la veu que s\'utilitzen per a llegir els articles en veu alta</string>
+
     <string name="pref_general_search_in_title">Títol</string>
     <string name="pref_general_search_in_body">Cos</string>
     <string name="pref_general_search_in_both">Tots dos</string>
@@ -165,6 +177,7 @@
     <string name="pref_title_DisableHostnameVerification">Desactiva la verificació del nom del servidor</string>
     <string name="pref_title_NavigateWithVolumeButtons">Navega amb els botons del volum</string>
     <string name="pref_title_MarkAsReadWhileScrolling">Marca com a llegits en desplaçar-vos</string>
+    <string name="pref_title_SyncWhenScrolledToBottom">Sincronitza en desplaçar-se fins a baix</string>
     <string name="pref_title_ShowFastActions">Activa les funcions d\'accés ràpid</string>
     <string name="pref_title_OpenInBrowserDirectly">Omet la vista detallada i obre l\'article dins del navegador</string>
     <string name="pref_title_BackButtonOpensDrawer">el botó enrere obre el calaix</string>
@@ -183,6 +196,8 @@
     <string name="podcast_playback_speed_dialog_title">Velocitat de reproducció</string>
     <string name="notification_downloading_podcast_title">S\'està descarregant el podcast</string>
     <string name="dialog_podcast_remove_title">Estas segur?</string>
+    <string name="dialog_podcast_remove_body">Voleu eliminar els fitxers multimèdia baixats de %1$s?</string>
+    <string name="dialog_podcast_status_failed">No s\'han pogut eliminar els fitxers multimèdia de %1$s</string>
     <string name="dialog_podcast_status_success">El mèdia per %1$s ha estat suprimit</string>
     <string name="dialog_podcast_remove_confirm">Suprimir</string>
 
@@ -197,6 +212,7 @@
     <string name="pref_privacy">Privadesa</string>
     <string name="pref_privacy_summary">Política de privadesa d\'Android de notícies de Nextcloud</string>
     <string name="pref_news_policy">Contacta amb nosaltres / Política de notícies</string>
+    <string name="pref_news_policy_summary">Política de notícies de Nextcloud News per a Android / Contacteu amb nosaltres</string>
     <string name="pref_version">Aplicació Android de notícies de Nextcloud</string>
 
 
@@ -216,6 +232,9 @@
 
     <string name="pref_oled_mode">Fons negre</string>
     <string name="pref_oled_mode_summary">Per tema fosc en pantalles OLED</string>
+
+    <string name="pref_detailed_view_zoom">Zoom de la vista detallada</string>
+    <string name="pref_detailed_view_zoom_summary">Permet fer zoom al contingut a la vista detallada</string>
 
     <string name="pref_external_player">Reproductor extern</string>
     <string name="pref_external_player_summary">Reprodueix pòdcasts a l\'aplicació multimèdia predeterminada</string>
