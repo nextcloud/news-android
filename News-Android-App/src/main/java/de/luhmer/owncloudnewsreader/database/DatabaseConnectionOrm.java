@@ -636,23 +636,28 @@ public class DatabaseConnectionOrm {
         return buildSQL;
     }
 
-    public String getAllItemsIdsForFolderSQLSearch(long ID_FOLDER, SORT_DIRECTION sortDirection, List<String> columns, String searchString) {
+    public static String getAllItemsIdsForFolderSQLSearch(long ID_FOLDER, boolean onlyUnread, SORT_DIRECTION sortDirection, List<String> columns, String searchString) {
         String buildSQL = "SELECT " + RssItemDao.Properties.Id.columnName +
                 " FROM " + RssItemDao.TABLENAME;
 
-        // Wenn nicht "Alle Artikel" (-12), "Alle ungelesenen Artikel" (-10) oder "Alle markierten Artikel" (-11) ausgewaehlt wurde
-        if (!(ID_FOLDER == ALL_UNREAD_ITEMS.getValue() || ID_FOLDER == ALL_STARRED_ITEMS.getValue() || ID_FOLDER == ALL_ITEMS.getValue())) {
+        if (ID_FOLDER == ALL_UNREAD_ITEMS.getValue()) {
+            buildSQL += " WHERE " + RssItemDao.Properties.Read_temp.columnName + " != 1 AND (";
+        } else if (ID_FOLDER == ALL_ITEMS.getValue() || ID_FOLDER == ALL_STARRED_ITEMS.getValue()) {
+            buildSQL += " WHERE (";
+        } else {
             buildSQL += " WHERE " + RssItemDao.Properties.FeedId.columnName + " IN " +
                     "(SELECT sc." + FeedDao.Properties.Id.columnName +
                     " FROM " + FeedDao.TABLENAME + " sc " +
                     " JOIN " + FolderDao.TABLENAME + " f ON sc." + FeedDao.Properties.FolderId.columnName + " = f." + FolderDao.Properties.Id.columnName +
-                    " WHERE f." + FolderDao.Properties.Id.columnName + " = " + ID_FOLDER + ") AND ";
-        } else {
-            buildSQL += " WHERE ";
+                    " WHERE f." + FolderDao.Properties.Id.columnName + " = " + ID_FOLDER + ")";
+            if (onlyUnread) {
+                buildSQL += " AND " + RssItemDao.Properties.Read_temp.columnName + " != 1";
+            }
+            buildSQL += " AND (";
         }
 
         columns = columns.stream().map(c -> c + " LIKE \"%" + searchString + "%\"").collect(Collectors.toList());
-        buildSQL += String.join(" OR ", columns);
+        buildSQL += String.join(" OR ", columns) + ")";
 
         buildSQL += " ORDER BY " + RssItemDao.Properties.PubDate.columnName + " " + sortDirection.toString();
 
