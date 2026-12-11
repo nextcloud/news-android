@@ -10,12 +10,14 @@
     <string name="do_you_want_to_download_without_wifi">Irudiak Wi-Fi konexiorik gabe deskargatu nahi dituzu?</string>
     <string name="current_version">%s bertsioa erabiltzen ari zara</string>
     <string name="widget_header">Nextcloud Berriak</string>
+    <string name="message_bar_scroll_top">Birkargatu eta joan goialdera</string>
     <plurals name="message_bar_new_articles_available">
         <item quantity="one">elementu berri %d eskuragarri</item>
         <item quantity="other">%d elementu berri eskuragarri</item>
     </plurals>
     <string name="message_bar_reload">Birkargatu</string>
     <string name="allUnreadFeeds">Irakurri gabeko elementu guztiak</string>
+    <string name="allItems">Artikulu lokal guztiak</string>
     <string name="starredFeeds">Izardun elementuak</string>
     <string name="downloadedPodcasts">Deskargatutako podcastak</string>
     <string name="title_activity_new_feed">Gehitu jario berria</string>
@@ -88,7 +90,7 @@
     <string name="action_feed_open_in_detailed_view">Ikuspegi xehea</string>
     <string name="feed_remove_button">Ezabatu</string>
     <string name="feed_rename_button">Berrizendatu</string>
-    <string name="confirm_feed_remove">Ziur zaude jario hau ezabatu nahi duzu? Aldaketa ezin da desegin!</string>
+    <string name="confirm_feed_remove">Ziur zaude jario hau ezabatu nahi duzula? Aldaketa ezin da desegin!</string>
     <string name="feed_move_list_description">Hautatu jarioa ze karpetatara eraman nahi duzun</string>
     <string name="move_feed_root_folder">Erro karpeta</string>
 
@@ -124,6 +126,12 @@
     <string name="error_field_required">Eremu hau beharrezkoa da</string>
     <string name="error_invalid_url">URL baliogabea</string>
 
+    <!--Snackbar Messages -->
+    <plurals name="marked_as_read_message">
+        <item quantity="one">Elementu %d irakurritako gisa markatu da</item>
+        <item quantity="other">%d elementu irakurritako gisa markatu dira</item>
+    </plurals>
+
     <!-- Toast Messages -->
     <plurals name="toast_downloaded_x_items">
         <item quantity="one">Elementu zahar %d deskargatu da</item>
@@ -131,7 +139,7 @@
     </plurals>
     <string name="toast_no_more_downloads_available">Ez dago elementu gehiago eskuragarri</string>
     <plurals name="fetched_items_so_far">
-        <item quantity="one">Elementu %d eskatu da orain arte ...</item>
+        <item quantity="one">Elementu %d eskuratu da orain arte ...</item>
         <item quantity="other">%d elementu eskuratu dira orain arte...</item>
     </plurals>
 
@@ -153,6 +161,9 @@
 
     <string name="pref_title_general_search_in">Bilatu hemen</string>
 
+    <string name="pref_title_tts_settings">Ahots-motorra eta ahotsa</string>
+    <string name="pref_summary_tts_settings">Ireki sistemaren ezarpenak, artikuluak ozenki irakurtzeko erabiltzen den motorra eta ahotsa aukeratzeko</string>
+
     <string name="pref_general_search_in_title">Izenburua</string>
     <string name="pref_general_search_in_body">Gorputza</string>
     <string name="pref_general_search_in_both">Biak</string>
@@ -166,6 +177,7 @@
     <string name="pref_title_DisableHostnameVerification">Desgaitu ostalari izenaren egiaztapena</string>
     <string name="pref_title_NavigateWithVolumeButtons">Nabigatu bolumenaren botoiekin</string>
     <string name="pref_title_MarkAsReadWhileScrolling">Markatu irakurrita gisa korritzean</string>
+    <string name="pref_title_SyncWhenScrolledToBottom">Sinkronizatu behealdera korritzean</string>
     <string name="pref_title_ShowFastActions">Gaitu sarbide azkarreko funtzioak</string>
     <string name="pref_title_OpenInBrowserDirectly">Saltatu ikuspegi xehatua eta ireki artikulua nabigatzailean</string>
     <string name="pref_title_BackButtonOpensDrawer">Atzeko botoiak tiradera irekitzen du</string>
@@ -220,6 +232,9 @@
 
     <string name="pref_oled_mode">Atzeko plano beltza</string>
     <string name="pref_oled_mode_summary">Gai ilunarentzat OLED pantailetan</string>
+
+    <string name="pref_detailed_view_zoom">Ikuspegi xehatuko zooma</string>
+    <string name="pref_detailed_view_zoom_summary">Gaitu edukian zooma egitea ikuspegi xehatuan</string>
 
     <string name="pref_external_player">Kanpoko erreproduzitzailea</string>
     <string name="pref_external_player_summary">Erreproduzitu podcastak zure multimedia aplikazio lehenetsian</string>

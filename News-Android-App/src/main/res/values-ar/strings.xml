@@ -20,6 +20,7 @@
     </plurals>
     <string name="message_bar_reload">إعادة تحميل</string>
     <string name="allUnreadFeeds">كل العناصر غير المقروءه</string>
+    <string name="allItems">كل المقالات المحلية</string>
     <string name="starredFeeds">العناصر المُعلّمة بنجمة</string>
     <string name="downloadedPodcasts">ملفات بودكاست تمّ تنزيلها</string>
     <string name="title_activity_new_feed">إضافة موجز جديد</string>
@@ -173,6 +174,7 @@
 
     <string name="pref_title_general_search_in">البحث في</string>
 
+    <string name="pref_title_tts_settings">محرك الكلام والصوت</string>
     <string name="pref_general_search_in_title">العنوان</string>
     <string name="pref_general_search_in_body">المتن</string>
     <string name="pref_general_search_in_both">كلاهما</string>
@@ -186,6 +188,7 @@
     <string name="pref_title_DisableHostnameVerification">تعطيل التحقق من اسم المضيف</string>
     <string name="pref_title_NavigateWithVolumeButtons">التّنقل باستخدام أزرار الصوت</string>
     <string name="pref_title_MarkAsReadWhileScrolling">تحديد كمقروء أثناء التنقل</string>
+    <string name="pref_title_SyncWhenScrolledToBottom">المزامنة عند التمرير إلى الأسفل</string>
     <string name="pref_title_ShowFastActions">مكًن وظائف الوصول السريع</string>
     <string name="pref_title_OpenInBrowserDirectly">تخطي العرض المفصل وفتح المقال في المتصفح</string>
     <string name="pref_title_BackButtonOpensDrawer">زِر الرجوع يفتح الدُّرج</string>
@@ -241,6 +244,7 @@
     <string name="pref_oled_mode">خلفية سوداء</string>
     <string name="pref_oled_mode_summary">للوضع الداكن على شاشات OLED</string>
 
+    <string name="pref_detailed_view_zoom">تكبير العرض التفصيلي</string>
     <string name="pref_external_player">مُشغّل خارجي</string>
     <string name="pref_external_player_summary">قُم بتشغيل ملفات podcast في تطبيقك الافتراضي للوسائط</string>
 
