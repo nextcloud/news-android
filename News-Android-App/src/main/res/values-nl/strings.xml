@@ -27,7 +27,7 @@
     <string name="menu_StartImageCaching">Afbeeldingen downloaden</string>
     <string name="menu_downloadMoreItems">Meer berichten downloaden</string>
 
-    <string name="tv_showing_cached_version">Tonen van gecachte versie</string>
+    <string name="tv_showing_cached_version">Gecachte versie wordt weergegeven</string>
 
     <!-- Action Bar Items -->
     <string name="action_starred">Met ster</string>
@@ -173,7 +173,7 @@
     <string name="reset_cache_unsaved_changes">Er zijn nog niet gesynchroniseerde wijzigingen. Wil je de cache toch resetten?</string>
     <string name="warning">Waarschuwing</string>
     <string name="pref_title_AutoSyncOnStart">Synchroniseren bij opstarten</string>
-    <string name="pref_title_ShowOnlyUnread">Alleen ongelezen artikelen tonen</string>
+    <string name="pref_title_ShowOnlyUnread">Alleen ongelezen artikelen weergeven</string>
     <string name="pref_title_DisableHostnameVerification">Hostnaamverificatie uitschakelen</string>
     <string name="pref_title_NavigateWithVolumeButtons">Navigeren met volumeknoppen</string>
     <string name="pref_title_MarkAsReadWhileScrolling">Markeren als gelezen bij scrollen</string>
