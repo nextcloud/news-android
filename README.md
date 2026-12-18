@@ -27,6 +27,36 @@ An Android client for [Nextcloud News App](https://github.com/nextcloud/news/).
       height="80">](https://www.paypal.com/donate?hosted_button_id=5TJ6LTEVTDF5J)
 
 
+## 🔐 Verify the APK
+
+Every APK is signed with a certificate. Its SHA-256 fingerprint shows who signed the app you installed. You can check it with [AppVerifier](https://github.com/soupslurpr/AppVerifier), or with `apksigner verify --print-certs <file.apk>` from the Android SDK build tools.
+
+Package name: `de.luhmer.owncloudnewsreader`
+
+| Installed from | Signed by | Signing certificate SHA-256 |
+| --- | --- | --- |
+| GitHub releases, Google Play | David Luhmer | `88:2A:21:D5:C7:AD:12:BE:86:F5:46:1B:D0:80:97:05:BB:24:35:2D:21:41:42:75:62:69:1A:6D:BE:8B:33:6B` |
+| F-Droid | F-Droid | `C6:E3:A1:A2:0A:7E:02:18:29:D4:F5:1B:36:CB:27:FA:81:5F:2A:9C:22:13:D9:80:E2:6A:31:B4:9E:78:EA:75` |
+
+To check with AppVerifier, copy the block for your source and paste it into the app.
+
+GitHub releases and Google Play:
+
+```
+de.luhmer.owncloudnewsreader
+88:2A:21:D5:C7:AD:12:BE:86:F5:46:1B:D0:80:97:05:BB:24:35:2D:21:41:42:75:62:69:1A:6D:BE:8B:33:6B
+```
+
+F-Droid:
+
+```
+de.luhmer.owncloudnewsreader
+C6:E3:A1:A2:0A:7E:02:18:29:D4:F5:1B:36:CB:27:FA:81:5F:2A:9C:22:13:D9:80:E2:6A:31:B4:9E:78:EA:75
+```
+
+F-Droid builds the app from source and signs it with its own key, so the two fingerprints differ. Because of this, Android won't update an F-Droid install with an APK from GitHub or Google Play, or the other way around. To switch sources, uninstall the app first. This deletes its local data.
+
+
 ## 👀 Screenshots
 
 | 1 | 2 | 3 |
