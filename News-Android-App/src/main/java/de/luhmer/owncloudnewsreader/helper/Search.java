@@ -1,5 +1,8 @@
 package de.luhmer.owncloudnewsreader.helper;
 
+import static de.luhmer.owncloudnewsreader.ListView.SubscriptionExpandableListAdapter.SPECIAL_FOLDERS.ALL_STARRED_ITEMS;
+import static de.luhmer.owncloudnewsreader.ListView.SubscriptionExpandableListAdapter.SPECIAL_FOLDERS.ALL_UNREAD_ITEMS;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -25,7 +28,13 @@ public class Search {
         boolean onlyUnread = mPrefs.getBoolean(SettingsActivity.CB_SHOWONLYUNREAD_STRING, false);
         String sqlSelectStatement = null;
         if (idFeed != null) {
-            sqlSelectStatement = getFeedSQLStatement(idFeed, sortDirection, searchString, dbConn, mPrefs, onlyUnread);
+            // Same filters as NewsReaderDetailFragment.UpdateCurrentRssViewTask: a feed opened from
+            // "All unread" only shows unread items, a feed opened from "Starred" only starred items.
+            if (idFolder != null && idFolder == ALL_UNREAD_ITEMS.getValue()) {
+                onlyUnread = true;
+            }
+            boolean onlyStarred = idFolder != null && idFolder == ALL_STARRED_ITEMS.getValue();
+            sqlSelectStatement = getFeedSQLStatement(idFeed, sortDirection, searchString, dbConn, mPrefs, onlyUnread, onlyStarred);
         } else if (idFolder != null) {
             sqlSelectStatement = getFolderSQLStatement(idFolder, sortDirection, searchString, dbConn, mPrefs, onlyUnread);
         }
@@ -46,15 +55,16 @@ public class Search {
                                        final String searchString,
                                        final DatabaseConnectionOrm dbConn,
                                        final SharedPreferences mPrefs,
-                                       final boolean onlyUnread) {
+                                       final boolean onlyUnread,
+                                       final boolean onlyStarred) {
         String sql = "";
-        String searchIn = mPrefs.getString(SettingsActivity.SP_SEARCH_IN, SEARCH_IN_BOTH); 
+        String searchIn = mPrefs.getString(SettingsActivity.SP_SEARCH_IN, SEARCH_IN_BOTH);
         if(searchIn.equals(SEARCH_IN_TITLE)) {
-            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByTitle(idFeed, onlyUnread, false, sortDirection, searchString);
+            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByTitle(idFeed, onlyUnread, onlyStarred, sortDirection, searchString);
         } else if(searchIn.equals(SEARCH_IN_BODY)) {
-            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByBodySQL(idFeed, onlyUnread, false, sortDirection, searchString);
+            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByBodySQL(idFeed, onlyUnread, onlyStarred, sortDirection, searchString);
         } else if (searchIn.equals(SEARCH_IN_BOTH)) {
-            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByTitleAndBodySQL(idFeed, onlyUnread, false, sortDirection, searchString);
+            sql = dbConn.getAllItemsIdsForFeedSQLFilteredByTitleAndBodySQL(idFeed, onlyUnread, onlyStarred, sortDirection, searchString);
         }
         return sql;
     }

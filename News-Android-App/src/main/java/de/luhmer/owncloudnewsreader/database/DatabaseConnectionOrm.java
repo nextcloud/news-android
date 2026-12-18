@@ -642,7 +642,9 @@ public class DatabaseConnectionOrm {
 
         if (ID_FOLDER == ALL_UNREAD_ITEMS.getValue()) {
             buildSQL += " WHERE " + RssItemDao.Properties.Read_temp.columnName + " != 1 AND (";
-        } else if (ID_FOLDER == ALL_ITEMS.getValue() || ID_FOLDER == ALL_STARRED_ITEMS.getValue()) {
+        } else if (ID_FOLDER == ALL_STARRED_ITEMS.getValue()) {
+            buildSQL += " WHERE " + RssItemDao.Properties.Starred_temp.columnName + " = 1 AND (";
+        } else if (ID_FOLDER == ALL_ITEMS.getValue()) {
             buildSQL += " WHERE (";
         } else {
             buildSQL += " WHERE " + RssItemDao.Properties.FeedId.columnName + " IN " +
