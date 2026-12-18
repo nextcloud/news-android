@@ -10,12 +10,12 @@
     <string name="do_you_want_to_download_without_wifi">Wil je de afbeeldingen downloaden zonder wifiverbinding?</string>
     <string name="current_version">Je gebruikt versie %s</string>
     <string name="widget_header">Nextcloud Nieuws</string>
-    <string name="message_bar_scroll_top">Herladen en naar boven scrollen</string>
+    <string name="message_bar_scroll_top">Opnieuw laden en naar boven scrollen</string>
     <plurals name="message_bar_new_articles_available">
         <item quantity="one">%d nieuw bericht beschikbaar</item>
         <item quantity="other">%d nieuwe berichten beschikbaar</item>
     </plurals>
-    <string name="message_bar_reload">Herladen</string>
+    <string name="message_bar_reload">Opnieuw laden</string>
     <string name="allUnreadFeeds">Alle ongelezen berichten</string>
     <string name="allItems">Alle lokale artikelen</string>
     <string name="starredFeeds">Berichten met ster</string>
@@ -91,7 +91,7 @@
     <string name="feed_remove_button">Verwijderen</string>
     <string name="feed_rename_button">Naam wijzigen</string>
     <string name="confirm_feed_remove">Wil je deze feed echt verwijderen? Dit kan niet ongedaan worden gemaakt!</string>
-    <string name="feed_move_list_description">Kies de map om de feed naar te verplaatsen</string>
+    <string name="feed_move_list_description">Selecteer de map om de feed naar te verplaatsen</string>
     <string name="move_feed_root_folder">Hoofdmap</string>
 
 
@@ -170,7 +170,7 @@
 
     <string name="dialog_clearing_cache">Cache wordt gewist</string>
     <string name="dialog_clearing_cache_please_wait">Cache wissen. Even geduld …</string>
-    <string name="reset_cache_unsaved_changes">Er zijn nog niet gesynchroniseerde wijzigingen. Wil je de cache toch resetten?</string>
+    <string name="reset_cache_unsaved_changes">Er zijn nog niet gesynchroniseerde wijzigingen. Wil je de cache toch wissen?</string>
     <string name="warning">Waarschuwing</string>
     <string name="pref_title_AutoSyncOnStart">Synchroniseren bij opstarten</string>
     <string name="pref_title_ShowOnlyUnread">Alleen ongelezen artikelen weergeven</string>
