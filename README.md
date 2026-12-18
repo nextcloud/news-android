@@ -26,6 +26,12 @@ An Android client for [Nextcloud News App](https://github.com/nextcloud/news/).
       alt="Donate with PayPal"
       height="80">](https://www.paypal.com/donate?hosted_button_id=5TJ6LTEVTDF5J)
 
+## 👀 Screenshots
+
+| 1 | 2 | 3 |
+| --- | --- | --- |
+| ![Feed list](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png) | ![Articles](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png) | ![Details](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/4_en-US.png) |
+
 
 ## 🔐 Verify the APK
 
@@ -55,13 +61,6 @@ C6:E3:A1:A2:0A:7E:02:18:29:D4:F5:1B:36:CB:27:FA:81:5F:2A:9C:22:13:D9:80:E2:6A:31
 ```
 
 F-Droid builds the app from source and signs it with its own key, so the two fingerprints differ. Because of this, Android won't update an F-Droid install with an APK from GitHub or Google Play, or the other way around. To switch sources, uninstall the app first. This deletes its local data.
-
-
-## 👀 Screenshots
-
-| 1 | 2 | 3 |
-| --- | --- | --- |
-| ![Feed list](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png) | ![Articles](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png) | ![Details](https://raw.githubusercontent.com/nextcloud/news-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/4_en-US.png) |
 
 ## 👪 Join the team
 * Test the app with different devices
