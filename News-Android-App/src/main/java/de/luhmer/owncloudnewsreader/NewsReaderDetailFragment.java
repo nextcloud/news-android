@@ -68,6 +68,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -78,7 +79,6 @@ import de.luhmer.owncloudnewsreader.adapter.RssItemViewHolder;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm.SORT_DIRECTION;
 import de.luhmer.owncloudnewsreader.database.model.RssItem;
-import de.luhmer.owncloudnewsreader.database.model.RssItemDao;
 import de.luhmer.owncloudnewsreader.databinding.FragmentNewsreaderDetailBinding;
 import de.luhmer.owncloudnewsreader.helper.AsyncTaskHelper;
 import de.luhmer.owncloudnewsreader.helper.DatabaseUtilsKt;
@@ -299,7 +299,13 @@ public class NewsReaderDetailFragment extends Fragment {
         };
         mainHandler.post(myRunnable);
 
-        return Search.PerformSearch(mActivity, idFolder, idFeed, searchString, mPrefs);
+        try {
+            return Search.PerformSearch(mActivity, idFolder, idFeed, searchString, mPrefs);
+        } catch (RuntimeException e) {
+            // An uncaught error would end the Rx stream and with it every further search
+            Log.e(TAG, "Search failed", e);
+            return new ArrayList<>();
+        }
     }
 
     void loadRssItemsIntoView(List<RssItem> rssItems) {
@@ -537,11 +543,6 @@ public class NewsReaderDetailFragment extends Fragment {
                 sqlSelectStatement = dbConn.getAllItemsIdsForFolderSQL(idFolder, onlyUnreadItems, sortDirection, mActivity);
             }
             if (sqlSelectStatement != null) {
-                int index = sqlSelectStatement.indexOf("ORDER BY");
-                if (index == -1) {
-                    index = sqlSelectStatement.length();
-                }
-                sqlSelectStatement = new StringBuilder(sqlSelectStatement).insert(index, " GROUP BY " + RssItemDao.Properties.Fingerprint.columnName + " ").toString();
                 dbConn.insertIntoRssCurrentViewTable(sqlSelectStatement);
             }
 

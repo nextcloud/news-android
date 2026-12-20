@@ -21,8 +21,8 @@ public class DatabaseConnectionOrmSearchTest {
     );
 
     private static final String EXPECTED_SEARCH_PREDICATE =
-            RssItemDao.Properties.Title.columnName + " LIKE \"%Android%\" OR " +
-            RssItemDao.Properties.Body.columnName + " LIKE \"%Android%\"";
+            RssItemDao.Properties.Title.columnName + " LIKE '%Android%' ESCAPE '\\' OR " +
+            RssItemDao.Properties.Body.columnName + " LIKE '%Android%' ESCAPE '\\'";
 
     @Test
     public void folderSearchAppliesUnreadFilterBeforeSearchPredicate() {
@@ -31,7 +31,8 @@ public class DatabaseConnectionOrmSearchTest {
                 true,
                 DatabaseConnectionOrm.SORT_DIRECTION.desc,
                 SEARCH_COLUMNS,
-                "Android"
+                "Android",
+                null
         );
 
         assertTrue(sql.contains(RssItemDao.Properties.Read_temp.columnName + " != 1"));
@@ -45,7 +46,8 @@ public class DatabaseConnectionOrmSearchTest {
                 false,
                 DatabaseConnectionOrm.SORT_DIRECTION.desc,
                 SEARCH_COLUMNS,
-                "Android"
+                "Android",
+                null
         );
 
         assertFalse(sql.contains(RssItemDao.Properties.Read_temp.columnName));
@@ -59,7 +61,8 @@ public class DatabaseConnectionOrmSearchTest {
                 false,
                 DatabaseConnectionOrm.SORT_DIRECTION.desc,
                 SEARCH_COLUMNS,
-                "Android"
+                "Android",
+                null
         );
 
         assertTrue(sql.contains("WHERE " + RssItemDao.Properties.Read_temp.columnName + " != 1 AND ("));
@@ -72,7 +75,8 @@ public class DatabaseConnectionOrmSearchTest {
                 true,
                 DatabaseConnectionOrm.SORT_DIRECTION.desc,
                 SEARCH_COLUMNS,
-                "Android"
+                "Android",
+                null
         );
 
         assertFalse(sql.contains(RssItemDao.Properties.Read_temp.columnName));
@@ -85,7 +89,8 @@ public class DatabaseConnectionOrmSearchTest {
                 true,
                 DatabaseConnectionOrm.SORT_DIRECTION.desc,
                 SEARCH_COLUMNS,
-                "Android"
+                "Android",
+                null
         );
 
         assertTrue(sql.contains("WHERE " + RssItemDao.Properties.Starred_temp.columnName + " = 1 AND (" + EXPECTED_SEARCH_PREDICATE + ")"));

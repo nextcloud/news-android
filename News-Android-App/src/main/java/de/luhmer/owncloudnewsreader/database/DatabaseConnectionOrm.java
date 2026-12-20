@@ -591,8 +591,10 @@ public class DatabaseConnectionOrm {
                 buildSQL).insert(buildSQL.indexOf("ORDER"), " AND (" + titleQuery + " OR " + bodyQuery + ")" ).toString();
     }
 
-    private String getSearchSQLForColumn(String column, String searchString) {
-        return column + " LIKE \"%" + searchString + "%\"";
+    private static String getSearchSQLForColumn(String column, String searchString) {
+        // Match quotes and the LIKE wildcards (% and _) literally
+        String escaped = searchString.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_").replace("'", "''");
+        return column + " LIKE '%" + escaped + "%' ESCAPE '\\'";
     }
 
     public Long getLowestItemIdByFolder(Long id_folder) {
@@ -636,7 +638,7 @@ public class DatabaseConnectionOrm {
         return buildSQL;
     }
 
-    public static String getAllItemsIdsForFolderSQLSearch(long ID_FOLDER, boolean onlyUnread, SORT_DIRECTION sortDirection, List<String> columns, String searchString) {
+    public static String getAllItemsIdsForFolderSQLSearch(long ID_FOLDER, boolean onlyUnread, SORT_DIRECTION sortDirection, List<String> columns, String searchString, Context context) {
         String buildSQL = "SELECT " + RssItemDao.Properties.Id.columnName +
                 " FROM " + RssItemDao.TABLENAME;
 
@@ -646,6 +648,10 @@ public class DatabaseConnectionOrm {
             buildSQL += " WHERE " + RssItemDao.Properties.Starred_temp.columnName + " = 1 AND (";
         } else if (ID_FOLDER == ALL_ITEMS.getValue()) {
             buildSQL += " WHERE (";
+        } else if (ID_FOLDER == ALL_DOWNLOADED_PODCASTS.getValue()) {
+            var ids = NewsFileUtils.getDownloadedPodcastsFingerprints(context);
+            var files = Arrays.stream(ids).map((f) -> "\"" + f + "\"").collect(Collectors.toList());
+            buildSQL += " WHERE " + RssItemDao.Properties.Fingerprint.columnName + " in (" + String.join(",", files) + ") AND (";
         } else {
             buildSQL += " WHERE " + RssItemDao.Properties.FeedId.columnName + " IN " +
                     "(SELECT sc." + FeedDao.Properties.Id.columnName +
@@ -658,7 +664,7 @@ public class DatabaseConnectionOrm {
             buildSQL += " AND (";
         }
 
-        columns = columns.stream().map(c -> c + " LIKE \"%" + searchString + "%\"").collect(Collectors.toList());
+        columns = columns.stream().map(c -> getSearchSQLForColumn(c, searchString)).collect(Collectors.toList());
         buildSQL += String.join(" OR ", columns) + ")";
 
         buildSQL += " ORDER BY " + RssItemDao.Properties.PubDate.columnName + " " + sortDirection.toString();
@@ -669,6 +675,13 @@ public class DatabaseConnectionOrm {
     public void insertIntoRssCurrentViewTable(String SQL_SELECT) {
         StopWatch sw = new StopWatch();
         sw.start();
+
+        // List articles with the same fingerprint only once (lastIndexOf: a search text can contain "ORDER BY")
+        int index = SQL_SELECT.lastIndexOf("ORDER BY");
+        if (index == -1) {
+            index = SQL_SELECT.length();
+        }
+        SQL_SELECT = new StringBuilder(SQL_SELECT).insert(index, " GROUP BY " + RssItemDao.Properties.Fingerprint.columnName + " ").toString();
 
         SQL_SELECT = "INSERT INTO " + CurrentRssItemViewDao.TABLENAME +
                 " (" + CurrentRssItemViewDao.Properties.RssItemId.columnName + ") " + SQL_SELECT;
