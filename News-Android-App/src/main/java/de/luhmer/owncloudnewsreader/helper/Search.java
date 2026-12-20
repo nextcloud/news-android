@@ -1,5 +1,6 @@
 package de.luhmer.owncloudnewsreader.helper;
 
+import static de.luhmer.owncloudnewsreader.ListView.SubscriptionExpandableListAdapter.SPECIAL_FOLDERS.ALL_DOWNLOADED_PODCASTS;
 import static de.luhmer.owncloudnewsreader.ListView.SubscriptionExpandableListAdapter.SPECIAL_FOLDERS.ALL_STARRED_ITEMS;
 import static de.luhmer.owncloudnewsreader.ListView.SubscriptionExpandableListAdapter.SPECIAL_FOLDERS.ALL_UNREAD_ITEMS;
 
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.luhmer.owncloudnewsreader.SettingsActivity;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
@@ -36,13 +38,19 @@ public class Search {
             boolean onlyStarred = idFolder != null && idFolder == ALL_STARRED_ITEMS.getValue();
             sqlSelectStatement = getFeedSQLStatement(idFeed, sortDirection, searchString, dbConn, mPrefs, onlyUnread, onlyStarred);
         } else if (idFolder != null) {
-            sqlSelectStatement = getFolderSQLStatement(idFolder, sortDirection, searchString, dbConn, mPrefs, onlyUnread);
+            sqlSelectStatement = getFolderSQLStatement(idFolder, sortDirection, searchString, dbConn, mPrefs, onlyUnread, context);
         }
 
         List<RssItem> items = new ArrayList<>();
         if (sqlSelectStatement != null) {
             dbConn.insertIntoRssCurrentViewTable(sqlSelectStatement);
             items = dbConn.getCurrentRssItemView(0);
+        }
+        if (idFolder != null && idFolder == ALL_DOWNLOADED_PODCASTS.getValue()) {
+            // Deleting a podcast leaves its directory behind, so check for the file (like the article list)
+            items = items.stream()
+                    .filter(rss -> DatabaseConnectionOrm.ParsePodcastItemFromRssItem(context, rss).offlineCached)
+                    .collect(Collectors.toList());
         }
         return items;
 
@@ -74,16 +82,17 @@ public class Search {
                                          final String searchString,
                                          final DatabaseConnectionOrm dbConn,
                                          final SharedPreferences mPrefs,
-                                         final boolean onlyUnread) {
+                                         final boolean onlyUnread,
+                                         final Context context) {
         String sql = "";
         String searchIn = mPrefs.getString(SettingsActivity.SP_SEARCH_IN, SEARCH_IN_BOTH);
         if(searchIn.equals(SEARCH_IN_TITLE)) {
-            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, Collections.singletonList(RssItemDao.Properties.Title.columnName), searchString);
+            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, Collections.singletonList(RssItemDao.Properties.Title.columnName), searchString, context);
         } else if(searchIn.equals(SEARCH_IN_BODY)) {
-            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, Collections.singletonList(RssItemDao.Properties.Body.columnName), searchString);
+            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, Collections.singletonList(RssItemDao.Properties.Body.columnName), searchString, context);
         } else if(searchIn.equals(SEARCH_IN_BOTH)) {
             var columns = Arrays.asList(RssItemDao.Properties.Body.columnName, RssItemDao.Properties.Title.columnName);
-            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, columns, searchString);
+            sql = dbConn.getAllItemsIdsForFolderSQLSearch(ID_FOLDER, onlyUnread, sortDirection, columns, searchString, context);
         }
 
         return sql;
