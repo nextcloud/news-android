@@ -17,6 +17,7 @@
     </plurals>
     <string name="message_bar_reload">بار کردن دوباره</string>
     <string name="allUnreadFeeds">تمام موارد خوانده‌نشده</string>
+    <string name="allItems">همهٔ مقاله‌های محلی</string>
     <string name="starredFeeds">موارد ستاره‌دار</string>
     <string name="downloadedPodcasts">پادکست‌های دانلودشده</string>
     <string name="title_activity_new_feed">افزودن خوراک جدید</string>
@@ -127,8 +128,8 @@
 
     <!--Snackbar Messages -->
     <plurals name="marked_as_read_message">
-        <item quantity="one">Marked %d item as read</item>
-        <item quantity="other">Marked %d items as read</item>
+        <item quantity="one">%d مورد به‌عنوان خوانده‌شده علامت‌گذاری شد</item>
+        <item quantity="other">%d مورد به‌عنوان خوانده‌شده علامت‌گذاری شدند</item>
     </plurals>
 
     <!-- Toast Messages -->

@@ -10,6 +10,7 @@
     <string name="do_you_want_to_download_without_wifi">هل تريد تنزيل الصور بدون اتصال واي فاي؟</string>
     <string name="current_version">أنت تستخدم الإصدار %s</string>
     <string name="widget_header">أخبار نكست كلاود</string>
+    <string name="message_bar_scroll_top">إعادة التحميل والتمرير إلى الأعلى</string>
     <plurals name="message_bar_new_articles_available">
         <item quantity="zero">%dبنود جديدة متاحة</item>
         <item quantity="one">%dبند جديد متاح</item>
@@ -137,6 +138,16 @@
     <string name="error_field_required">هذا الحقل مطلوب</string>
     <string name="error_invalid_url">عنوان URL  غير صحيحٍ</string>
 
+    <!--Snackbar Messages -->
+    <plurals name="marked_as_read_message">
+        <item quantity="zero">تم تعليم %d عنصر كمقروء</item>
+        <item quantity="one">تم تعليم %d عنصر كمقروء</item>
+        <item quantity="two">تم تعليم %d عنصرين كمقروءين</item>
+        <item quantity="few">تم تعليم %d عناصر كمقروءة</item>
+        <item quantity="many">تم تعليم %d عنصرًا كمقروء</item>
+        <item quantity="other">تم تعليم %d عنصر كمقروء</item>
+    </plurals>
+
     <!-- Toast Messages -->
     <plurals name="toast_downloaded_x_items">
         <item quantity="zero">تم تنزيل %dعناصر قديمة</item>
@@ -175,6 +186,8 @@
     <string name="pref_title_general_search_in">البحث في</string>
 
     <string name="pref_title_tts_settings">محرك الكلام والصوت</string>
+    <string name="pref_summary_tts_settings">افتح إعدادات النظام لاختيار المحرك والصوت المستخدمين لقراءة المقالات بصوت عالٍ</string>
+
     <string name="pref_general_search_in_title">العنوان</string>
     <string name="pref_general_search_in_body">المتن</string>
     <string name="pref_general_search_in_both">كلاهما</string>
@@ -245,6 +258,8 @@
     <string name="pref_oled_mode_summary">للوضع الداكن على شاشات OLED</string>
 
     <string name="pref_detailed_view_zoom">تكبير العرض التفصيلي</string>
+    <string name="pref_detailed_view_zoom_summary">تفعيل تكبير المحتوى في العرض التفصيلي</string>
+
     <string name="pref_external_player">مُشغّل خارجي</string>
     <string name="pref_external_player_summary">قُم بتشغيل ملفات podcast في تطبيقك الافتراضي للوسائط</string>
 
