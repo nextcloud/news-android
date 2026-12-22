@@ -263,7 +263,7 @@
     <string name="content_desc_rewind">Terugspoelen</string>
     <string name="content_desc_forward">Vooruitspoelen</string>
     <string name="content_desc_expand">Uitvouwen</string>
-    <string name="content_desc_collapse">Inklappen</string>
+    <string name="content_desc_collapse">Samenvouwen</string>
     <string name="content_desc_mark_as_read">Markeren als gelezen</string>
     <string name="content_desc_mark_as_unread">Markeren als ongelezen</string>
     <string name="content_desc_tap_to_refresh">Tik om te verversen</string>
