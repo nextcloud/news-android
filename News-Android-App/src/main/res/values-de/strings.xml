@@ -262,8 +262,8 @@
     <string name="content_desc_playback_speed">Wiedergabegeschwindigkeit</string>
     <string name="content_desc_rewind">Zurück</string>
     <string name="content_desc_forward">Weiterleiten</string>
-    <string name="content_desc_expand">Erweitern</string>
-    <string name="content_desc_collapse">Zuklappen</string>
+    <string name="content_desc_expand">Ausklappen</string>
+    <string name="content_desc_collapse">Einklappen</string>
     <string name="content_desc_mark_as_read">Als gelesen markieren</string>
     <string name="content_desc_mark_as_unread">Als ungelesen markieren</string>
     <string name="content_desc_tap_to_refresh">Zum Aktualisieren antippen</string>

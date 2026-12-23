@@ -12,7 +12,7 @@
     <string name="widget_header">Notícies Nextcloud</string>
     <string name="message_bar_scroll_top">Recarrega i desplaça\'t a dalt de tot</string>
     <plurals name="message_bar_new_articles_available">
-        <item quantity="one">%d ítem de notícia disponible</item>
+        <item quantity="one">%d nou element disponible</item>
         <item quantity="other">%d nous elements disponibles</item>
     </plurals>
     <string name="message_bar_reload">Recarrega</string>
@@ -31,9 +31,9 @@
 
     <!-- Action Bar Items -->
     <string name="action_starred">Destacat</string>
-    <string name="action_read">Llegeix</string>
+    <string name="action_read">Llegit</string>
     <string name="action_playPodacst">Reprodueix el Podcast</string>
-    <string name="action_removePodcast">Elimina el suport del Podcast</string>
+    <string name="action_removePodcast">Elimina el fitxer multimèdia del Podcast</string>
     <string name="action_openInBrowser">Obre-ho en un navegador web</string>
     <string name="action_Share">Comparteix</string>
     <string name="action_login">Paràmetres del servidor</string>
@@ -42,7 +42,7 @@
     <string name="action_sync_settings">Opcions de sincronització</string>
     <string name="action_add_new_feed">Afegeix un nou canal</string>
     <string name="action_add_new_folder">Afegeix una carpeta nova</string>
-    <string name="action_textToSpeech">De lectura</string>
+    <string name="action_textToSpeech">Llegeix en veu alta</string>
     <string name="action_search">Cerca</string>
     <string name="action_download_articles_offline">Baixa els articles fora de línia</string>
     <!-- notifications -->
@@ -183,7 +183,7 @@
     <string name="pref_title_BackButtonOpensDrawer">el botó enrere obre el calaix</string>
 
     <!-- MemorizingTrustManager -->
-    <string name="mtm_accept_cert">Accepta certificats de desconeguts?</string>
+    <string name="mtm_accept_cert">Voleu acceptar el certificat desconegut?</string>
     <string name="mtm_decision_always">Sempre</string>
     <string name="mtm_decision_abort">Cancel·la</string>
     <string name="mtm_notification">Verificació del certificat</string>
@@ -249,7 +249,7 @@
     <string name="pref_display_feed_list_layout_headlines">Capçaleres</string>
     <string name="pref_display_feed_list_layout_full_text">Tot el text</string>
     <string name="pref_display_feed_list_layout_web_layout">Disposició de la web</string>
-    <string name="pref_display_feed_list_layout_card_view">Vista de la targeta de contacte</string>
+    <string name="pref_display_feed_list_layout_card_view">Vista de targetes</string>
 
     <!-- font size scaling definitions -->
     <string name="pref_display_font_size_s">Petit</string>
@@ -257,11 +257,11 @@
     <string name="pref_display_font_size_l">Gran</string>
     <string name="pref_display_font_size_xl">Molt gran</string>
 
-    <string name="content_desc_play">Joguina</string>
+    <string name="content_desc_play">Reprodueix</string>
     <string name="content_desc_pause">Posa en pausa</string>
     <string name="content_desc_playback_speed">Velocitat de reproducció</string>
     <string name="content_desc_rewind">Rebobina</string>
-    <string name="content_desc_forward">Reenvia</string>
+    <string name="content_desc_forward">Avança</string>
     <string name="content_desc_expand">Expandeix</string>
     <string name="content_desc_collapse">Replega</string>
     <string name="content_desc_mark_as_read">Marca com a llegit</string>
@@ -285,14 +285,14 @@
 
 
     <!-- Data & Sync -->
-    <string name="pref_header_data_sync">Sincronització &amp; de dades </string>
+    <string name="pref_header_data_sync">Dades &amp; sincronització</string>
     <string name="pref_title_clearCache">Esborra la memòria cau</string>
-    <string name="pref_title_CacheImagesOffline">Comprimeix imatges fora de línia</string>
+    <string name="pref_title_CacheImagesOffline">Desa a la memòria cau les imatges per a ús fora de línia</string>
     <string name="pref_title_Max_Cache_Size">Memòria cau màxima</string>
 
     <string name="pref_data_sync_image_cache_never">Mai</string>
     <string name="pref_data_sync_image_cache_wifi_only">Només quan hi hagi WiFi</string>
-    <string name="pref_data_sync_image_cache_wifi_and_mobile">Sobre mòbil WiFi &amp;</string>
+    <string name="pref_data_sync_image_cache_wifi_and_mobile">Amb WiFi &amp; mòbil</string>
     <string name="pref_data_sync_image_cache_ask">Pregunta-m\'ho quan no estigui connectat a una xarxa Wi-Fi</string>
 
     <string name="array_sync_interval_min_0">Mai</string>
@@ -308,10 +308,10 @@
     <string name="array_sync_interval_hour_24">24 hores</string>
     <string name="switch_account">Canvia el compte</string>
     
-    <string name="successfully_exported">S\'ha importat correctament a:</string>
+    <string name="successfully_exported">S\'ha exportat correctament a:</string>
     <string name="opml_export">Exportació OPML</string>
     <string name="parsing_opml">S\'està analitzant OPML</string>
     <string name="please_wait">Espereu…</string>
-    <string name="interval_sync_title">Sincronització de l\'interval</string>
+    <string name="interval_sync_title">Sincronització per intervals</string>
 
     </resources>
