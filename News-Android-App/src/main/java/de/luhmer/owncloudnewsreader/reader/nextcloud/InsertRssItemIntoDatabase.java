@@ -40,7 +40,7 @@ class InsertRssItemIntoDatabase {
     static RssItem parseItem(JsonObject e) {
 		Date pubDate = new Date(e.get("pubDate").getAsLong() * 1000);
 
-        String content = e.get("body").getAsString();
+        String content = getStringOrEmpty("body", e);
 
         /*
         // URL Decoding content (some pages provide url decoded content - such as showrss.info
