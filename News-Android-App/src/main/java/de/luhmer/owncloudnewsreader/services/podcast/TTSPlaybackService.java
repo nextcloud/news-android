@@ -5,10 +5,12 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.Log;
+import android.widget.Toast;
 
 import java.util.List;
 import java.util.Locale;
 
+import de.luhmer.owncloudnewsreader.R;
 import de.luhmer.owncloudnewsreader.model.MediaItem;
 import de.luhmer.owncloudnewsreader.model.TTSItem;
 
@@ -29,6 +31,7 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
 
     private static final String UTTERANCE_PREFIX = "tts_";
 
+    private final Context context;
     private TextToSpeech ttsController;
     private List<String> chunks;
     private int currentChunk;
@@ -36,12 +39,17 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
 
     public TTSPlaybackService(Context context, PodcastStatusListener podcastStatusListener, MediaItem mediaItem) {
         super(podcastStatusListener, mediaItem);
+        this.context = context;
 
         try {
-            ttsController = new TextToSpeech(context, this);
+            // Has to be set first: if there is no usable engine, onInit() is already called
+            // (with an error) from within the TextToSpeech constructor.
             setStatus(PlaybackStateCompat.STATE_CONNECTING);
+            ttsController = new TextToSpeech(context, this);
 
-            if(ttsController != null) {
+            if (getStatus() == PlaybackStateCompat.STATE_ERROR) {
+                releaseController();
+            } else {
                 ttsController.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override
                     public void onStart(String utteranceId) {
@@ -63,17 +71,20 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
                         setStatus(PlaybackStateCompat.STATE_ERROR);
                     }
                 });
-            } else {
-                onInit(TextToSpeech.SUCCESS);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Failed to create the TTS controller", e);
+            onEngineUnavailable();
         }
     }
 
     @Override
     public void destroy() {
         pause();
+        releaseController();
+    }
+
+    private void releaseController() {
         if (ttsController != null) {
             ttsController.shutdown();
             ttsController = null;
@@ -82,8 +93,13 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
 
     @Override
     public void play() {
+        if (ttsController == null) {
+            onEngineUnavailable();
+            return;
+        }
+
         // Resume at the piece that was interrupted. Start fresh if nothing was prepared yet.
-        if (ttsController != null && chunks != null && !chunks.isEmpty()) {
+        if (chunks != null && !chunks.isEmpty()) {
             speakFrom(currentChunk);
         } else {
             onInit(TextToSpeech.SUCCESS);
@@ -100,7 +116,9 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
 
     @Override
     public void playbackSpeedChanged(float currentPlaybackSpeed) {
-        ttsController.setSpeechRate(currentPlaybackSpeed);
+        if (ttsController != null) {
+            ttsController.setSpeechRate(currentPlaybackSpeed);
+        }
     }
 
     @Override
@@ -120,9 +138,15 @@ public class TTSPlaybackService extends PlaybackService implements TextToSpeech.
 
             speakFrom(0);
         } else {
-            Log.e("TTS", "Initialization Failed!");
-            ttsController = null;
+            Log.e(TAG, "TTS initialization failed");
+            releaseController();
+            onEngineUnavailable();
         }
+    }
+
+    private void onEngineUnavailable() {
+        setStatus(PlaybackStateCompat.STATE_ERROR);
+        Toast.makeText(context, R.string.toast_tts_not_available, Toast.LENGTH_LONG).show();
     }
 
     private void speakFrom(int startIndex) {
