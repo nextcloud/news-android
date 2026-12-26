@@ -65,8 +65,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.snackbar.BaseTransientBottomBar;
-import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -213,7 +211,7 @@ public class NewsReaderDetailFragment extends Fragment {
 
         mMarkAsReadWhileScrollingEnabled = mPrefs.getBoolean(SettingsActivity.CB_MARK_AS_READ_WHILE_SCROLLING_STRING, false);
         mSyncWhenScrolledToBottomEnabled = mPrefs.getBoolean(SettingsActivity.CB_SYNC_WHEN_SCROLLED_TO_BOTTOM_STRING, false);
-        this.initFastDoneAll(this.requireView());
+        this.initFastDoneAll();
 
         //When the fragment is instantiated by the xml file, onResume will be called twice
         if (onResumeCount >= 2) {
@@ -261,14 +259,12 @@ public class NewsReaderDetailFragment extends Fragment {
 
     /**
      * Init fast action for mark all as read shown as floating action bar button (fab)
-     *
-     * @param rootView root view of fragment
      */
-    protected void initFastDoneAll(View rootView) {
+    protected void initFastDoneAll() {
         FloatingActionButton fab_done_all = binding.fabDoneAll;
         if (mPrefs.getBoolean(SettingsActivity.CB_SHOW_FAST_ACTIONS, true)) {
             fab_done_all.setVisibility(View.VISIBLE);
-            fab_done_all.setOnTouchListener(new FastMarkReadMotionListener(rootView));
+            fab_done_all.setOnTouchListener(new FastMarkReadMotionListener(binding.targetDoneAll));
         } else {
             fab_done_all.setVisibility(View.GONE);
         }
@@ -730,7 +726,6 @@ public class NewsReaderDetailFragment extends Fragment {
      * A movement up is required to prevent accidentally marking articles as read.
      */
     private class FastMarkReadMotionListener implements View.OnTouchListener {
-        private final View fabMarkAllAsRead;
         private final ImageView targetView;
 
         private boolean markAsRead = false;
@@ -739,9 +734,8 @@ public class NewsReaderDetailFragment extends Fragment {
         private float dx,
                       dy;
 
-        public FastMarkReadMotionListener(View fabMarkAllAsRead) {
-            this.fabMarkAllAsRead = fabMarkAllAsRead;
-            this.targetView = fabMarkAllAsRead.findViewById(R.id.target_done_all);
+        public FastMarkReadMotionListener(ImageView targetView) {
+            this.targetView = targetView;
         }
 
         @Override
@@ -842,12 +836,17 @@ public class NewsReaderDetailFragment extends Fragment {
          */
         private void stopUserInteractionProcess(View v) {
             if (this.markAsRead) {
+                int markedCount = this.markAllAsReadForCurrentView();
                 Animation anim_success = AnimationUtils.loadAnimation(NewsReaderDetailFragment.this.getContext(),
                         R.anim.all_read_success);
                 anim_success.setAnimationListener(new Animation.AnimationListener() {
                     @Override
                     public void onAnimationStart(Animation animation) {
-                        v.animate().x(originX).y(originY).setDuration(100).setStartDelay(0).start();
+                        // The snackbar is anchored to the FAB and reads its position when it is shown,
+                        // so wait until the FAB is back in place
+                        v.animate().x(originX).y(originY).setDuration(100).setStartDelay(0)
+                                .withEndAction(() -> showMarkedAsReadSnackbar(markedCount))
+                                .start();
                     }
 
                     @Override
@@ -862,7 +861,6 @@ public class NewsReaderDetailFragment extends Fragment {
                     }
                 });
                 this.targetView.startAnimation(anim_success);
-                this.markAllAsReadForCurrentView();
             } else {
                 this.targetView.setVisibility(View.INVISIBLE);
                 v.animate().x(this.originX).y(this.originY).setDuration(100).setStartDelay(0).start();
@@ -872,20 +870,22 @@ public class NewsReaderDetailFragment extends Fragment {
 
         /**
          * Mark all articles in current view as read.
+         *
+         * @return number of articles that were marked as read
          */
-        private void markAllAsReadForCurrentView() {
-            DatabaseConnectionOrm dbConn2 = new DatabaseConnectionOrm(this.fabMarkAllAsRead.getContext());
-            var deletedCount = dbConn2.markAllItemsAsReadForCurrentView();
+        private int markAllAsReadForCurrentView() {
+            DatabaseConnectionOrm dbConn2 = new DatabaseConnectionOrm(requireContext());
+            int markedCount = dbConn2.markAllItemsAsReadForCurrentView();
+            ((NewsReaderListActivity) mActivity).reloadCountNumbersOfSlidingPaneAdapter();
             NewsReaderDetailFragment.this.refreshCurrentRssView();
-            Snackbar.make(
-                    fabMarkAllAsRead,
-                    getResources().getQuantityString(
-                            R.plurals.marked_as_read_message,
-                            deletedCount,
-                            deletedCount
-                    ),
-                    BaseTransientBottomBar.LENGTH_SHORT
-            ).setAnchorView(fabMarkAllAsRead).show();
+            return markedCount;
+        }
+
+        private void showMarkedAsReadSnackbar(int markedCount) {
+            // The fragment might have been detached while the FAB was moving back
+            if (mActivity != null) {
+                ((NewsReaderListActivity) mActivity).showSnackbarMarkedAsRead(markedCount);
+            }
         }
     }
 }
