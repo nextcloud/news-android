@@ -479,6 +479,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 new DatabaseConnectionOrm(context).resetDatabase();
                 NewsFileUtils.clearWebArchiveCache(context);
                 NewsFileUtils.clearPodcastCache(context);
+                ImageHandler.clearDiskCache(context);
             });
         }
 
@@ -493,7 +494,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
 
             // needs to be executed on main thread
-            ImageHandler.clearCache(context);
+            ImageHandler.clearMemoryCache(context);
 
             pd.dismiss();
             Toast.makeText(context, context.getString(R.string.cache_is_cleared), Toast.LENGTH_SHORT).show();

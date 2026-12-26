@@ -15,6 +15,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.List;
@@ -83,5 +84,21 @@ public class SettingsFragmentTest {
         TextView message = ShadowDialog.getLatestDialog().findViewById(android.R.id.message);
         assertEquals(activity.getString(R.string.sync_running_please_wait), message.getText().toString());
         assertEquals(1, dbConn.getListOfFolders().size());
+    }
+
+    @Test
+    public void cacheIsCleared() throws Exception {
+        LoginDialogActivity activity = Robolectric.buildActivity(LoginDialogActivity.class).setup().get();
+        DatabaseConnectionOrm dbConn = new DatabaseConnectionOrm(activity);
+        dbConn.insertNewFolders(List.of(new Folder(1L, "Comic")));
+
+        SettingsFragment.ResetDatabaseAsyncTask task = new SettingsFragment.ResetDatabaseAsyncTask(activity, activity.mPrefs);
+        task.execute();
+        assertTrue(task.get(10, TimeUnit.SECONDS));
+        // Glide throws an exception if one of its caches is cleared on the wrong thread
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(0, dbConn.getListOfFolders().size());
+        assertEquals(activity.getString(R.string.cache_is_cleared), ShadowToast.getTextOfLatestToast());
     }
 }

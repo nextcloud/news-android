@@ -201,9 +201,19 @@ public class ImageHandler {
         }
     }
 
-    public static void clearCache(Context context)
+    /**
+     * Has to be called on the main thread.
+     */
+    public static void clearMemoryCache(Context context)
     {
         Glide.get(context).clearMemory();
+    }
+
+    /**
+     * Must not be called on the main thread.
+     */
+    public static void clearDiskCache(Context context)
+    {
         Glide.get(context).clearDiskCache();
     }
 }
