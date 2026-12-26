@@ -23,6 +23,7 @@ import org.reactivestreams.Publisher;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import javax.inject.Inject;
 
@@ -60,7 +61,7 @@ public class SyncWorker extends Worker {
     private static final String UNIQUE_WORK_NAME = "sync";
 
     // A stopped worker may still wait for its last request when the next one starts
-    private static final Object SYNC_LOCK = new Object();
+    private static final ReentrantLock SYNC_LOCK = new ReentrantLock();
     private static volatile boolean syncRunning = false;
 
     protected @Inject SharedPreferences mPrefs;
@@ -101,15 +102,33 @@ public class SyncWorker extends Worker {
         return syncRunning;
     }
 
+    /**
+     * Runs an action that must not overlap with a sync, e.g. because it replaces the database. A
+     * sync that is started in the meantime waits until the action is finished.
+     *
+     * @return false if a sync is running. The action isn't executed then.
+     */
+    public static boolean runWithoutSync(Runnable action) {
+        if (!SYNC_LOCK.tryLock()) {
+            return false;
+        }
+        try {
+            action.run();
+            return true;
+        } finally {
+            SYNC_LOCK.unlock();
+        }
+    }
+
     @NonNull
     @Override
     public Result doWork() {
-        synchronized (SYNC_LOCK) {
-            try {
-                return performSync();
-            } finally {
-                syncRunning = false;
-            }
+        SYNC_LOCK.lock();
+        try {
+            return performSync();
+        } finally {
+            syncRunning = false;
+            SYNC_LOCK.unlock();
         }
     }
 

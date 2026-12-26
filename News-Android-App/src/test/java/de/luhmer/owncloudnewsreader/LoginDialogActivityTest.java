@@ -19,6 +19,8 @@ import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
@@ -108,6 +110,35 @@ public class LoginDialogActivityTest {
         } finally {
             ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", false);
         }
+    }
+
+    @Test
+    public void syncThatStartsDuringTheLoginKeepsThePreviousAccount() throws Exception {
+        addFolder();
+        server.enqueue(new MockResponse().setBody("{\"version\":\"28.0.0\"}"));
+        CountDownLatch syncStarted = new CountDownLatch(1);
+        CountDownLatch finishSync = new CountDownLatch(1);
+        Thread sync = new Thread(() -> SyncWorker.runWithoutSync(() -> { // holds the same lock as a sync
+            syncStarted.countDown();
+            try {
+                finishSync.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+        }));
+
+        login();
+        sync.start();
+        assertTrue(syncStarted.await(10, TimeUnit.SECONDS));
+        try {
+            waitUntil(() -> latestDialogText().equals(activity.getString(R.string.sync_running_please_wait)));
+        } finally {
+            finishSync.countDown();
+            sync.join();
+        }
+
+        assertNull(savedRootPath());
+        assertEquals(1, folderCount());
+        assertFalse(activity.isFinishing());
     }
 
     private void login() {

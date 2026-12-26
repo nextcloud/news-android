@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -169,11 +172,73 @@ public class RssItemObservableTest {
         assertEquals(UNREAD + STARRED, storedItems());
     }
 
+    @Test
+    public void newArticlesArriveEvenIfTheInitialSyncCannotContinue() {
+        server.brokenItem = BATCH + 5;
+        assertThrows(RuntimeException.class, () -> sync(NOT_STOPPED));
+        assertEquals(BATCH, storedItems());
+
+        long newArticle = UNREAD + STARRED + 1;
+        server.addItem(newArticle, true, false, System.currentTimeMillis() * 1000);
+        assertThrows(RuntimeException.class, () -> sync(NOT_STOPPED));
+        assertEquals(BATCH + 1, storedItems());
+        assertFalse(dbConn.getRssItemById(newArticle).getRead());
+
+        // the initial sync still continues where it stopped
+        server.brokenItem = -1;
+        sync(NOT_STOPPED);
+        assertEquals(UNREAD + STARRED + 1, storedItems());
+    }
+
+    @Test
+    public void incrementalSyncWaitsForTheArticlesWithAManualLogin() {
+        sync(NOT_STOPPED);
+        server.addItem(UNREAD + STARRED + 1, true, false, System.currentTimeMillis() * 1000);
+        server.updatedDelayMillis = 500;
+
+        sync(server.createAsynchronousApi(), NOT_STOPPED);
+
+        assertEquals(UNREAD + STARRED + 1, storedItems());
+        assertEquals(1, prefs.getInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, -1));
+    }
+
+    @Test
+    public void restartedInitialSyncDownloadsEverything() {
+        sync(NOT_STOPPED);
+        dbConn.resetDatabase();
+        RssItemObservable.restartInitialSync(prefs);
+        // e.g. a request that was still running during the reset
+        dbConn.insertNewItems(List.of(item(UNREAD)));
+
+        sync(NOT_STOPPED);
+
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void articleWithoutOptionalValuesIsParsed() {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", 1);
+        json.addProperty("feedId", 1);
+        json.addProperty("unread", true);
+        json.addProperty("starred", false);
+        json.add("pubDate", JsonNull.INSTANCE);
+        json.add("guid", JsonNull.INSTANCE);
+
+        dbConn.insertNewItems(List.of(InsertRssItemIntoDatabase.parseItem(json)));
+
+        assertEquals(1, storedItems());
+    }
+
     /**
      * @return the reported progress
      */
     private List<Integer> sync(BooleanSupplier isStopped) {
-        return Observable.fromPublisher(new RssItemObservable(dbConn, server.createApi(), prefs, isStopped)).toList().blockingGet();
+        return sync(server.createApi(), isStopped);
+    }
+
+    private List<Integer> sync(NewsAPI api, BooleanSupplier isStopped) {
+        return Observable.fromPublisher(new RssItemObservable(dbConn, api, prefs, isStopped)).toList().blockingGet();
     }
 
     private List<String> requests() {

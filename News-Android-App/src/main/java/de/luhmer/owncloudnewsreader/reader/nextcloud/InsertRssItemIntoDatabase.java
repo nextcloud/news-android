@@ -38,7 +38,7 @@ class InsertRssItemIntoDatabase {
     private final static String TAG = InsertRssItemIntoDatabase.class.getCanonicalName();
 
     static RssItem parseItem(JsonObject e) {
-		Date pubDate = new Date(e.get("pubDate").getAsLong() * 1000);
+		Date pubDate = new Date(Long.parseLong(getStringOrDefault("pubDate", "0", e)) * 1000);
 
         String content = getStringOrEmpty("body", e);
 
@@ -54,7 +54,7 @@ class InsertRssItemIntoDatabase {
 
         //String url = e.get("url").getAsString();
         String url = getStringOrDefault("url", "about:blank", e);
-        String guid = e.get("guid").getAsString();
+        String guid = getStringOrEmpty("guid", e);
         String enclosureLink = getStringOrEmpty("enclosureLink", e);
         String enclosureMime = getStringOrEmpty("enclosureMime", e);
 
@@ -71,7 +71,7 @@ class InsertRssItemIntoDatabase {
         rssItem.setId(e.get("id").getAsLong());
         rssItem.setFeedId(e.get("feedId").getAsLong());
         rssItem.setGuid(guid); // non-null
-        rssItem.setGuidHash(e.get("guidHash").getAsString()); // non-null
+        rssItem.setGuidHash(getStringOrEmpty("guidHash", e)); // non-null
         rssItem.setFingerprint(getStringOrDefault("fingerprint", "", e));
         rssItem.setLastModified(new Date(Long.parseLong(getStringOrDefault("lastModified", "0", e))));
         rssItem.setRead(!e.get("unread").getAsBoolean());

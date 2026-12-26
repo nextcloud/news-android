@@ -210,6 +210,18 @@
                 android:resource="@xml/file_provider_paths" />
         </provider>
 
+        <!-- WorkManager is configured in NewsReaderApplication instead -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <!-- android:theme="@style/Theme.Transparent" > -->
         <!-- </activity> -->
 

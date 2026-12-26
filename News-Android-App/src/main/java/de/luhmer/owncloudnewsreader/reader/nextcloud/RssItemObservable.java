@@ -142,69 +142,92 @@ public class RssItemObservable implements Publisher<Integer> {
         if (lastModified == 0 || mPrefs.contains(INITIAL_SYNC_OFFSET)) {
             initialSync(subscriber, lastModified == 0);
         } else {
-            Log.v(TAG, "Incremental sync!!");
-            //First reset the count of last updated items
-            mPrefs.edit().putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, 0).apply();
-
-            // long highestItemIdBeforeSync = mDbConn.getHighestItemId();
-
-            // The initial sync doesn't notice if an article changes after it was downloaded, so the
-            // first incremental sync has to ask for all changes since the initial sync started
-            long updatedSince = mPrefs.getLong(INITIAL_SYNC_START, lastModified);
-
-            // Get all updated items
-            mNewsApi.updatedItems(updatedSince, Integer.parseInt(FeedItemTags.ALL.toString()), 0)
-                    .flatMap((Function<ResponseBody, ObservableSource<RssItem>>) responseBody -> events(responseBody.source()))
-                    .subscribe(new Observer<>() {
-                        int totalUpdatedUnreadItemCount = 0;
-                        final List<RssItem> buffer = new ArrayList<>(INCREMENTAL_INSERT_BUFFER_SIZE);
-
-                        @Override
-                        public void onSubscribe(@NonNull Disposable d) {
-                            Log.v(TAG, "onSubscribe() called");
-                        }
-
-                        @Override
-                        public void onNext(@NonNull RssItem rssItem) {
-                            long rssLastModified = rssItem.getLastModified().getTime();
-                            // Log.v(TAG, "onNext() rssItem: " + rssItem.getTitle() + " - " + rssItem.getLastModified());
-
-                            // If updated item is unread and was modified after the last sync
-                            if (!rssItem.getRead() && rssLastModified > lastModified) {
-                                totalUpdatedUnreadItemCount++;
-                            }
-
-                            buffer.add(rssItem);
-                            if (buffer.size() >= INCREMENTAL_INSERT_BUFFER_SIZE) {
-                                Log.v(TAG, "onNext() buffer size exceeded - insert items: " + buffer.size());
-                                performDatabaseBatchInsert(mDbConn, buffer);
-                            }
-                        }
-
-                        @Override
-                        public void onError(@NonNull Throwable e) {
-                            Log.e(TAG, "onError() called with: e = [" + e + "]");
-                        }
-
-                        @Override
-                        public void onComplete() {
-                            Log.v(TAG, "onComplete() called - items: " + buffer.size());
-                            performDatabaseBatchInsert(mDbConn, buffer);
-
-                            //If no exception occurs, set the number of updated items
-                            mPrefs.edit()
-                                    .putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, totalUpdatedUnreadItemCount)
-                                    .remove(INITIAL_SYNC_START)
-                                    .apply();
-                        }
-                    });
+            incrementalSync(lastModified);
         }
+    }
+
+    /**
+     * Returns after all updated articles are stored.
+     */
+    private void incrementalSync(long lastModified) {
+        Log.v(TAG, "Incremental sync!!");
+        //First reset the count of last updated items
+        mPrefs.edit().putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, 0).apply();
+
+        // long highestItemIdBeforeSync = mDbConn.getHighestItemId();
+
+        // The initial sync doesn't notice if an article changes after it was downloaded, so the
+        // first incremental sync has to ask for all changes since the initial sync started
+        long updatedSince = mPrefs.getLong(INITIAL_SYNC_START, lastModified);
+
+        // Get all updated items. With a manual login the request runs on another thread, so wait for
+        // it - otherwise the sync would be reported as finished while articles are still being stored
+        mNewsApi.updatedItems(updatedSince, Integer.parseInt(FeedItemTags.ALL.toString()), 0)
+                .flatMap((Function<ResponseBody, ObservableSource<RssItem>>) responseBody -> events(responseBody.source()))
+                .doOnEach(new Observer<>() {
+                    int totalUpdatedUnreadItemCount = 0;
+                    final List<RssItem> buffer = new ArrayList<>(INCREMENTAL_INSERT_BUFFER_SIZE);
+
+                    @Override
+                    public void onSubscribe(@NonNull Disposable d) {
+                        // not called by doOnEach
+                    }
+
+                    @Override
+                    public void onNext(@NonNull RssItem rssItem) {
+                        long rssLastModified = rssItem.getLastModified().getTime();
+                        // Log.v(TAG, "onNext() rssItem: " + rssItem.getTitle() + " - " + rssItem.getLastModified());
+
+                        // If updated item is unread and was modified after the last sync
+                        if (!rssItem.getRead() && rssLastModified > lastModified) {
+                            totalUpdatedUnreadItemCount++;
+                        }
+
+                        buffer.add(rssItem);
+                        if (buffer.size() >= INCREMENTAL_INSERT_BUFFER_SIZE) {
+                            Log.v(TAG, "onNext() buffer size exceeded - insert items: " + buffer.size());
+                            performDatabaseBatchInsert(mDbConn, buffer);
+                        }
+                    }
+
+                    @Override
+                    public void onError(@NonNull Throwable e) {
+                        Log.e(TAG, "onError() called with: e = [" + e + "]");
+                    }
+
+                    @Override
+                    public void onComplete() {
+                        Log.v(TAG, "onComplete() called - items: " + buffer.size());
+                        performDatabaseBatchInsert(mDbConn, buffer);
+
+                        //If no exception occurs, set the number of updated items
+                        SharedPreferences.Editor editor = mPrefs.edit()
+                                .putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, totalUpdatedUnreadItemCount);
+                        if (!mPrefs.contains(INITIAL_SYNC_OFFSET)) { // still needed until the initial sync is completed
+                            editor.remove(INITIAL_SYNC_START);
+                        }
+                        editor.apply();
+                    }
+                })
+                .ignoreElements()
+                .onErrorComplete()
+                .blockingAwait();
+    }
+
+    /**
+     * Lets the next sync download all articles again. Has to be called when the database is reset.
+     */
+    public static void restartInitialSync(SharedPreferences prefs) {
+        prefs.edit()
+                .putLong(INITIAL_SYNC_START, System.currentTimeMillis() / 1000 - CLOCK_TOLERANCE_SECONDS)
+                .putBoolean(INITIAL_SYNC_STARRED, false)
+                .putLong(INITIAL_SYNC_OFFSET, 0)
+                .apply();
     }
 
     private void initialSync(Subscriber<? super Integer> subscriber, boolean startFromScratch) throws IOException {
         if (startFromScratch) {
-            mPrefs.edit().putLong(INITIAL_SYNC_START, System.currentTimeMillis() / 1000 - CLOCK_TOLERANCE_SECONDS).apply();
-            saveInitialSyncPosition(false, 0);
+            restartInitialSync(mPrefs);
         }
         boolean starred = mPrefs.getBoolean(INITIAL_SYNC_STARRED, false);
         long offset = mPrefs.getLong(INITIAL_SYNC_OFFSET, 0);
@@ -213,7 +236,15 @@ public class RssItemObservable implements Publisher<Integer> {
         Log.v(TAG, "Initial sync - download all available unread and starred articles - starred=" + starred + ", offset=" + offset);
 
         while (!mIsStopped.getAsBoolean()) {
-            List<RssItem> buffer = downloadInitialSyncBatch(starred, offset);
+            List<RssItem> buffer;
+            try {
+                buffer = downloadInitialSyncBatch(starred, offset);
+            } catch (IOException | RuntimeException ex) {
+                // If this position fails every time, the initial sync never completes. Get at least
+                // the new articles, the next sync tries the position again.
+                incrementalSync(mDbConn.getLastModified());
+                throw ex;
+            }
             int requestCount = buffer.size();
             boolean phaseCompleted = requestCount < INITIAL_SYNC_BATCH_SIZE;
             boolean nextStarred = starred || phaseCompleted;

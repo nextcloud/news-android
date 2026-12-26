@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import de.luhmer.owncloudnewsreader.helper.GsonConfig;
@@ -29,6 +30,10 @@ public class FakeNewsServer implements AutoCloseable {
     public final List<String> requests = new CopyOnWriteArrayList<>();
     /** This request fails */
     public volatile String failingRequest;
+    /** Every batch with this article fails */
+    public volatile long brokenItem = -1;
+    /** Time until the server responds to "updated" */
+    public volatile long updatedDelayMillis = 0;
 
     private final List<Map<String, Object>> items = new ArrayList<>();
     private final MockWebServer server = new MockWebServer();
@@ -43,12 +48,25 @@ public class FakeNewsServer implements AutoCloseable {
         server.start();
     }
 
+    /**
+     * Like Single Sign-On, which runs the requests on the calling thread.
+     */
     public NewsAPI createApi() {
+        return createApi(RxJava3CallAdapterFactory.createSynchronous());
+    }
+
+    /**
+     * Like a manual login, which runs the requests on another thread (see ApiProvider).
+     */
+    public NewsAPI createAsynchronousApi() {
+        return createApi(RxJava3CallAdapterFactory.create());
+    }
+
+    private NewsAPI createApi(RxJava3CallAdapterFactory callAdapterFactory) {
         return new Retrofit.Builder()
                 .baseUrl("http://127.0.0.1:" + server.getPort() + "/")
                 .addConverterFactory(GsonConverterFactory.create(GsonConfig.GetGson()))
-                // like Single Sign-On, which also runs the requests on the calling thread
-                .addCallAdapterFactory(RxJava3CallAdapterFactory.createSynchronous())
+                .addCallAdapterFactory(callAdapterFactory)
                 .build()
                 .create(NewsAPI.class);
     }
@@ -70,8 +88,11 @@ public class FakeNewsServer implements AutoCloseable {
         String path = url.encodedPath().substring(1);
         String request = path;
         String body = "{\"" + path + "\":[]}";
+        boolean fails = false;
+        long delayMillis = 0;
         if (path.equals("items/updated")) {
             request = "updated";
+            delayMillis = updatedDelayMillis;
             // like the real server, which stores microseconds but also accepts seconds
             String parameter = url.queryParameter("lastModified");
             long lastModified = Long.parseLong(parameter) * (parameter.length() <= 10 ? 1_000_000 : 1);
@@ -82,15 +103,17 @@ public class FakeNewsServer implements AutoCloseable {
             boolean starred = url.queryParameter("type").equals("2");
             long offset = Long.parseLong(url.queryParameter("offset"));
             request = (starred ? "starred " : "unread ") + offset;
-            body = toJson(items.stream()
+            List<Map<String, Object>> batch = items.stream()
                     .filter(item -> (long) item.get("id") > offset && (boolean) item.get(starred ? "starred" : "unread"))
                     .limit(Long.parseLong(url.queryParameter("batchSize")))
-                    .collect(Collectors.toList()));
+                    .collect(Collectors.toList());
+            fails = batch.stream().anyMatch(item -> (long) item.get("id") == brokenItem);
+            body = toJson(batch);
         }
         requests.add(request);
-        return request.equals(failingRequest)
+        return fails || request.equals(failingRequest)
                 ? new MockResponse().setResponseCode(500)
-                : new MockResponse().setBody(body);
+                : new MockResponse().setBody(body).setHeadersDelay(delayMillis, TimeUnit.MILLISECONDS);
     }
 
     private static String toJson(List<Map<String, Object>> items) {

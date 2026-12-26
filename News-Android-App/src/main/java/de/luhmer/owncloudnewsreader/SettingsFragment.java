@@ -71,6 +71,7 @@ import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.helper.ImageHandler;
 import de.luhmer.owncloudnewsreader.helper.NewsFileUtils;
 import de.luhmer.owncloudnewsreader.helper.PostDelayHandler;
+import de.luhmer.owncloudnewsreader.reader.nextcloud.RssItemObservable;
 import de.luhmer.owncloudnewsreader.services.SyncWorker;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
@@ -341,11 +342,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void checkForUnsycedChangesInDatabaseAndResetDatabase(final Context context) {
         // A running sync would continue after the reset, without the articles it has already stored
         if (SyncWorker.isSyncRunning()) {
-            new AlertDialog.Builder(context)
-                    .setTitle(R.string.warning)
-                    .setMessage(R.string.sync_running_please_wait)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            showSyncIsRunningWarning(context);
             return;
         }
 
@@ -353,7 +350,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         boolean resetDatabase = !dbConn.areThereAnyUnsavedChangesInDatabase();
 
         if(resetDatabase) {
-            new ResetDatabaseAsyncTask(context).execute();
+            new ResetDatabaseAsyncTask(context, mPrefs).execute();
         } else {
             new AlertDialog.Builder(context)
                     .setTitle(context.getString(R.string.warning))
@@ -365,13 +362,21 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                             PostDelayHandler pDelayHandler = new PostDelayHandler(context);
                             pDelayHandler.stopRunningPostDelayHandler();
 
-                            new ResetDatabaseAsyncTask(context).execute();
+                            new ResetDatabaseAsyncTask(context, mPrefs).execute();
                         }
                     })
                     .setNegativeButton(context.getString(android.R.string.no), null)
                     .create()
                     .show();
         }
+    }
+
+    private static void showSyncIsRunningWarning(Context context) {
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.warning)
+                .setMessage(R.string.sync_running_please_wait)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void openBugReport() {
@@ -441,13 +446,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
     }
 
-    public static class ResetDatabaseAsyncTask extends AsyncTask<Void, Void, Void> {
+    public static class ResetDatabaseAsyncTask extends AsyncTask<Void, Void, Boolean> {
 
         private ProgressDialog pd;
         private final Context context;
+        private final SharedPreferences prefs;
 
-        public ResetDatabaseAsyncTask(Context context) {
+        public ResetDatabaseAsyncTask(Context context, SharedPreferences prefs) {
             this.context = context;
+            this.prefs = prefs;
         }
 
         @Override
@@ -463,19 +470,27 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         @Override
-        protected Void doInBackground(Void... params) {
+        protected Boolean doInBackground(Void... params) {
             //Thread.sleep(1000);
 
-            DatabaseConnectionOrm dbConn = new DatabaseConnectionOrm(context);
-            dbConn.resetDatabase();
-            NewsFileUtils.clearWebArchiveCache(context);
-            NewsFileUtils.clearPodcastCache(context);
-            return null;
+            // A sync may have started since the user tapped on the preference
+            return SyncWorker.runWithoutSync(() -> {
+                RssItemObservable.restartInitialSync(prefs);
+                new DatabaseConnectionOrm(context).resetDatabase();
+                NewsFileUtils.clearWebArchiveCache(context);
+                NewsFileUtils.clearPodcastCache(context);
+            });
         }
 
         @Override
-        protected void onPostExecute(Void result) {
-            super.onPostExecute(result);
+        protected void onPostExecute(Boolean cacheCleared) {
+            super.onPostExecute(cacheCleared);
+
+            if (!cacheCleared) {
+                pd.dismiss();
+                showSyncIsRunningWarning(context);
+                return;
+            }
 
             // needs to be executed on main thread
             ImageHandler.clearCache(context);

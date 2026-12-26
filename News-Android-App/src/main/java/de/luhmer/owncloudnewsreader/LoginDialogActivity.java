@@ -70,6 +70,7 @@ import de.luhmer.owncloudnewsreader.helper.GsonConfig;
 import de.luhmer.owncloudnewsreader.helper.NewsAppAvailability;
 import de.luhmer.owncloudnewsreader.model.NextcloudNewsVersion;
 import de.luhmer.owncloudnewsreader.reader.nextcloud.NewsAPI;
+import de.luhmer.owncloudnewsreader.reader.nextcloud.RssItemObservable;
 import de.luhmer.owncloudnewsreader.services.SyncWorker;
 import de.luhmer.owncloudnewsreader.ssl.MemorizingTrustManager;
 import de.luhmer.owncloudnewsreader.ssl.OkHttpSSLClient;
@@ -159,8 +160,12 @@ public class LoginDialogActivity extends AppCompatActivity {
         if (!SyncWorker.isSyncRunning()) {
             return false;
         }
-        ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.sync_running_please_wait), this);
+        showSyncIsRunningWarning();
         return true;
+    }
+
+    private void showSyncIsRunningWarning() {
+        ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.sync_running_please_wait), this);
     }
 
     public void startSingleSignOn() {
@@ -376,6 +381,7 @@ public class LoginDialogActivity extends AppCompatActivity {
     private void resetDatabase() {
         //Reset Database
         DatabaseConnectionOrm dbConn = new DatabaseConnectionOrm(LoginDialogActivity.this);
+        RssItemObservable.restartInitialSync(mPrefs);
         dbConn.resetDatabase();
     }
 
@@ -432,10 +438,17 @@ public class LoginDialogActivity extends AppCompatActivity {
                             return;
                         }
 
-                        saveLogin.run();
-                        mPrefs.edit().putString(Constants.NEWS_WEB_VERSION_NUMBER_STRING, newsVersion).apply();
-                        resetDatabase();
-                        activateLogin(dialogLogin);
+                        // A sync may have started since the login button was tapped
+                        boolean loggedIn = SyncWorker.runWithoutSync(() -> {
+                            saveLogin.run();
+                            mPrefs.edit().putString(Constants.NEWS_WEB_VERSION_NUMBER_STRING, newsVersion).apply();
+                            resetDatabase();
+                            activateLogin(dialogLogin);
+                        });
+                        if (!loggedIn) {
+                            dialogLogin.dismiss();
+                            showSyncIsRunningWarning();
+                        }
                     }
                 });
     }

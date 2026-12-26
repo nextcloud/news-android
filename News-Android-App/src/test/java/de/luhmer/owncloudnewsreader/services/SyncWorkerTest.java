@@ -27,9 +27,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.util.ReflectionHelpers;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import de.luhmer.owncloudnewsreader.FakeNewsServer;
 import de.luhmer.owncloudnewsreader.authentication.OwnCloudSyncAdapter;
@@ -41,7 +43,7 @@ import de.luhmer.owncloudnewsreader.services.events.SyncStartedEvent;
 @RunWith(RobolectricTestRunner.class)
 public class SyncWorkerTest {
 
-    private final List<String> events = new ArrayList<>();
+    private final List<String> events = new CopyOnWriteArrayList<>();
     private Context context;
     private FakeNewsServer server;
 
@@ -120,6 +122,73 @@ public class SyncWorkerTest {
 
         assertEquals(List.of("started", "failed", "finished"), events);
         assertFalse(SyncWorker.isSyncRunning());
+    }
+
+    @Test
+    public void syncAndDatabaseResetDontOverlap() throws Exception {
+        CountDownLatch resetStarted = new CountDownLatch(1);
+        CountDownLatch finishReset = new CountDownLatch(1);
+        Thread reset = new Thread(() -> SyncWorker.runWithoutSync(() -> {
+            resetStarted.countDown();
+            awaitUninterrupted(finishReset);
+        }));
+        reset.start();
+        awaitUninterrupted(resetStarted);
+
+        SyncWorker worker = worker();
+        Thread sync = new Thread(worker::doWork);
+        sync.start();
+        sync.join(300);
+        assertTrue("the sync has to wait for the reset", sync.isAlive());
+        assertTrue(server.requests.isEmpty());
+
+        finishReset.countDown();
+        reset.join(10_000);
+        sync.join(10_000);
+        assertFalse(sync.isAlive());
+        assertFalse(server.requests.isEmpty());
+    }
+
+    @Test
+    public void actionIsNotExecutedDuringASync() throws Exception {
+        sync();
+        server.updatedDelayMillis = 1000;
+        SyncWorker worker = worker();
+        Thread sync = new Thread(worker::doWork);
+        sync.start();
+        long end = System.currentTimeMillis() + 10_000;
+        while (!server.requests.contains("updated")) {
+            assertTrue("Timeout", System.currentTimeMillis() < end);
+            Thread.sleep(10);
+        }
+
+        assertFalse(SyncWorker.runWithoutSync(() -> events.add("reset")));
+        sync.join(10_000);
+        assertFalse(events.contains("reset"));
+
+        assertTrue(SyncWorker.runWithoutSync(() -> events.add("reset")));
+        assertTrue(events.contains("reset"));
+    }
+
+    @Test
+    public void jobIdsDontCollideWithOurOwnJobs() {
+        Configuration configuration = ((Configuration.Provider) context).getWorkManagerConfiguration();
+
+        // DownloadImagesService uses 1000 and SyncItemStateService 1001
+        assertTrue(configuration.getMinJobSchedulerId() > 1001);
+    }
+
+    private void sync() {
+        server.addItem(1, true, false, 1000);
+        assertEquals(Result.success(), worker().doWork());
+    }
+
+    private static void awaitUninterrupted(CountDownLatch latch) {
+        try {
+            assertTrue("Timeout", latch.await(10, TimeUnit.SECONDS));
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     @Subscribe
