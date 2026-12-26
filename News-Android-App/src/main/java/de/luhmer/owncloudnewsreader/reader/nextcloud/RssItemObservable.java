@@ -43,8 +43,9 @@ public class RssItemObservable implements Publisher<Integer> {
     private static final String TAG = RssItemObservable.class.getCanonicalName();
 
     // On servers with many articles the time per request barely depends on the number of requested
-    // articles (e.g. 25s for 200 and 29s for 1000 articles), so few large requests are much faster
-    static final int INITIAL_SYNC_BATCH_SIZE = 1000;
+    // articles (e.g. 25s for 200 and 29s for 1000 articles), so few large requests are much faster.
+    // Larger responses may exceed the memory of small servers and phones, though.
+    static final int INITIAL_SYNC_BATCH_SIZE = 300;
 
     // The incremental sync gets all articles in one response and stores them in chunks of this size
     private static final int INCREMENTAL_INSERT_BUFFER_SIZE = 100;
