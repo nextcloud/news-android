@@ -70,12 +70,8 @@ public class ApiProvider {
                 String username = mPrefs.getString(SettingsActivity.EDT_USERNAME_STRING, "");
                 String password = mPrefs.getString(SettingsActivity.EDT_PASSWORD_STRING, "");
                 String baseUrlStr = mPrefs.getString(SettingsActivity.EDT_OWNCLOUDROOTPATH_STRING, null);
-                HttpUrl baseUrl = HttpUrl.parse(baseUrlStr).newBuilder()
-                        .addPathSegments("index.php/apps/news/api/v1-2/")
-                        .build();
-                Log.d("ApiModule", "HttpUrl: " + baseUrl);
-                OkHttpClient client = OkHttpSSLClient.GetSslClient(baseUrl, username, password, mPrefs, mMemorizingTrustManager);
-                initRetrofitApi(baseUrl, client);
+                mNewsApi = createNewsApi(baseUrlStr, username, password);
+                mServerApi = null;
                 apiConnectedListener.onConnected();
             } else {
                 apiConnectedListener.onError(new Exception("no login data"));
@@ -83,7 +79,15 @@ public class ApiProvider {
         }
     }
 
-    private void initRetrofitApi(HttpUrl baseUrl, OkHttpClient client) {
+    /**
+     * Creates an API for the given credentials without touching the API of the current account.
+     */
+    public NewsAPI createNewsApi(String rootPath, String username, String password) {
+        HttpUrl baseUrl = HttpUrl.parse(rootPath).newBuilder()
+                .addPathSegments("index.php/apps/news/api/v1-2/")
+                .build();
+        Log.d("ApiModule", "HttpUrl: " + baseUrl);
+        OkHttpClient client = OkHttpSSLClient.GetSslClient(baseUrl, username, password, mPrefs, mMemorizingTrustManager);
         Retrofit retrofit = new Retrofit.Builder()
                 .addConverterFactory(GsonConverterFactory.create(GsonConfig.GetGson()))
                 .addCallAdapterFactory(RxJava3CallAdapterFactory.create())
@@ -91,15 +95,22 @@ public class ApiProvider {
                 .client(client)
                 .build();
 
-        mNewsApi = retrofit.create(NewsAPI.class);
-        mServerApi = null;
+        return retrofit.create(NewsAPI.class);
+    }
+
+    /**
+     * Creates an API on top of the given connection to the Files app without touching the API of
+     * the current account.
+     */
+    public NewsAPI createNewsApi(NextcloudAPI nextcloudSsoApi) {
+        return new NextcloudRetrofitApiBuilder(nextcloudSsoApi, NewsAPI.mApiEndpoint).create(NewsAPI.class);
     }
 
     protected void initSsoApi(final NextcloudAPI.ApiConnectedListener callback) {
         try {
             SingleSignOnAccount ssoAccount = SingleAccountHelper.getCurrentSingleSignOnAccount(context);
             mNextcloudSsoApi = new NextcloudAPI(context, ssoAccount, GsonConfig.GetGson(), callback);
-            mNewsApi = new NextcloudRetrofitApiBuilder(mNextcloudSsoApi, NewsAPI.mApiEndpoint).create(NewsAPI.class);
+            mNewsApi = createNewsApi(mNextcloudSsoApi);
             mServerApi = new NextcloudRetrofitApiBuilder(mNextcloudSsoApi, OcsAPI.mApiEndpoint).create(OcsAPI.class);
         } catch (SSOException e) {
             callback.onError(e);
