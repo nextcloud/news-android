@@ -41,6 +41,7 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -486,7 +487,11 @@ public class NewsReaderListActivity extends PodcastFragmentActivity implements
 				//UiExceptionManager.showNotificationForException(this, (SSOException) exception);
 			}
         } else {
-            Toast.makeText(NewsReaderListActivity.this, exception.getLocalizedMessage(), Toast.LENGTH_LONG).show();
+            String message = exception.getLocalizedMessage();
+            if (TextUtils.isEmpty(message)) { // e.g. InterruptedException - a Toast without text crashes
+                message = getString(R.string.login_dialog_text_something_went_wrong);
+            }
+            Toast.makeText(NewsReaderListActivity.this, message, Toast.LENGTH_LONG).show();
         }
         updateButtonLayout();
         syncFinishedHandler();
