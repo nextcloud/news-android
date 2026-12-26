@@ -31,7 +31,6 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -115,6 +114,7 @@ import de.luhmer.owncloudnewsreader.reader.nextcloud.RssItemObservable;
 import de.luhmer.owncloudnewsreader.services.DownloadImagesService;
 import de.luhmer.owncloudnewsreader.services.DownloadWebPageService;
 import de.luhmer.owncloudnewsreader.services.OwnCloudSyncService;
+import de.luhmer.owncloudnewsreader.services.SyncWorker;
 import de.luhmer.owncloudnewsreader.services.events.SyncFailedEvent;
 import de.luhmer.owncloudnewsreader.services.events.SyncFinishedEvent;
 import de.luhmer.owncloudnewsreader.services.events.SyncStartedEvent;
@@ -842,17 +842,7 @@ public class NewsReaderListActivity extends PodcastFragmentActivity implements
                 Log.d(TAG, "Starting Sync");
                 mPostDelayHandler.stopRunningPostDelayHandler(); // Stop pending sync handler
 
-				Bundle accBundle = new Bundle();
-				accBundle.putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true);
-				AccountManager mAccountManager = AccountManager.get(this);
-				Account[] accounts = mAccountManager.getAccounts();
-				for (Account acc : accounts) {
-					String accountType = AccountGeneral.getAccountType(this);
-					if (acc.type.equals(accountType)) {
-                        ContentResolver.requestSync(acc, accountType, accBundle);
-                    }
-                }
-				//http://stackoverflow.com/questions/5253858/why-does-contentresolver-requestsync-not-trigger-a-sync
+                SyncWorker.enqueueManualSync(this);
 			} else {
                 Log.d(TAG, "Sync is already running - Just update Button Layout");
 				updateButtonLayout();

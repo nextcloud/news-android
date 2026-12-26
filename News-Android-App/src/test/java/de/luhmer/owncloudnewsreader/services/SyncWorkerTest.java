@@ -2,6 +2,7 @@ package de.luhmer.owncloudnewsreader.services;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.accounts.Account;
@@ -28,6 +29,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import de.luhmer.owncloudnewsreader.FakeNewsServer;
 import de.luhmer.owncloudnewsreader.authentication.OwnCloudSyncAdapter;
@@ -74,6 +76,35 @@ public class SyncWorkerTest {
     }
 
     @Test
+    public void manualSyncReplacesWaitingWork() throws Exception {
+        SyncWorker.enqueue(context);
+        UUID waiting = queuedWork().getId();
+
+        SyncWorker.enqueue(context);
+        assertEquals(waiting, queuedWork().getId());
+
+        // the waiting work may be delayed for hours if Android stopped it several times
+        SyncWorker.enqueueManualSync(context);
+        assertNotEquals(waiting, queuedWork().getId());
+        assertEquals(WorkInfo.State.ENQUEUED, queuedWork().getState());
+    }
+
+    @Test
+    public void manualSyncKeepsARunningSync() throws Exception {
+        SyncWorker.enqueue(context);
+        UUID running = queuedWork().getId();
+
+        ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", true);
+        try {
+            SyncWorker.enqueueManualSync(context);
+        } finally {
+            ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", false);
+        }
+
+        assertEquals(running, queuedWork().getId());
+    }
+
+    @Test
     public void successfulSync() {
         assertEquals(Result.success(), worker().doWork());
 
@@ -104,6 +135,12 @@ public class SyncWorkerTest {
     @Subscribe
     public void onEvent(SyncFinishedEvent event) {
         events.add("finished");
+    }
+
+    private WorkInfo queuedWork() throws Exception {
+        List<WorkInfo> work = WorkManager.getInstance(context).getWorkInfosForUniqueWork("sync").get();
+        assertEquals(1, work.size());
+        return work.get(0);
     }
 
     private SyncWorker worker() {

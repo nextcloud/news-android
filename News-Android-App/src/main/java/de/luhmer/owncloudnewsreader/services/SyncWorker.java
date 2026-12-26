@@ -76,12 +76,25 @@ public class SyncWorker extends Worker {
      * Starts a sync, unless one is already running or waiting to run.
      */
     public static void enqueue(Context context) {
+        enqueue(context, ExistingWorkPolicy.KEEP);
+    }
+
+    /**
+     * Starts a sync that was requested by the user. After Android has stopped a sync, WorkManager
+     * may wait for up to 5 hours before it runs again. The new request replaces the waiting one, so
+     * it starts right away.
+     */
+    public static void enqueueManualSync(Context context) {
+        enqueue(context, isSyncRunning() ? ExistingWorkPolicy.KEEP : ExistingWorkPolicy.REPLACE);
+    }
+
+    private static void enqueue(Context context, ExistingWorkPolicy policy) {
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SyncWorker.class)
                 .setConstraints(new Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build())
                 .build();
-        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.KEEP, request);
+        WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_WORK_NAME, policy, request);
     }
 
     public static boolean isSyncRunning() {
