@@ -70,6 +70,7 @@ import de.luhmer.owncloudnewsreader.helper.GsonConfig;
 import de.luhmer.owncloudnewsreader.helper.NewsAppAvailability;
 import de.luhmer.owncloudnewsreader.model.NextcloudNewsVersion;
 import de.luhmer.owncloudnewsreader.reader.nextcloud.NewsAPI;
+import de.luhmer.owncloudnewsreader.services.SyncWorker;
 import de.luhmer.owncloudnewsreader.ssl.MemorizingTrustManager;
 import de.luhmer.owncloudnewsreader.ssl.OkHttpSSLClient;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -151,7 +152,22 @@ public class LoginDialogActivity extends AppCompatActivity {
         super.onStop();
     }
 
+    /**
+     * A login replaces the database, so it has to wait for a running sync.
+     */
+    private boolean showWarningIfSyncIsRunning() {
+        if (!SyncWorker.isSyncRunning()) {
+            return false;
+        }
+        ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.sync_running_please_wait), this);
+        return true;
+    }
+
     public void startSingleSignOn() {
+        if (showWarningIfSyncIsRunning()) {
+            return;
+        }
+
         var type = FilesAppTypeRegistry.getInstance().findByAccountType("nextcloud"); // prod
         if (!VersionCheckHelper.verifyMinVersion(LoginDialogActivity.this, MIN_NEXTCLOUD_FILES_APP_VERSION_CODE, type)) {
             // Dialog will be shown automatically
@@ -170,7 +186,9 @@ public class LoginDialogActivity extends AppCompatActivity {
     }
 
     public void startManualLogin() {
-        attemptLogin();
+        if (!showWarningIfSyncIsRunning()) {
+            attemptLogin();
+        }
     }
 
     public void manualLogin() {

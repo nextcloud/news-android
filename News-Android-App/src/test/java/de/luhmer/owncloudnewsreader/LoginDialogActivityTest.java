@@ -24,6 +24,7 @@ import java.util.function.BooleanSupplier;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.database.DatabaseHelperOrm;
 import de.luhmer.owncloudnewsreader.database.model.Folder;
+import de.luhmer.owncloudnewsreader.services.SyncWorker;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 
@@ -94,6 +95,19 @@ public class LoginDialogActivityTest {
         assertFalse(activity.mPrefs.getBoolean(SettingsActivity.SW_USE_SINGLE_SIGN_ON, true));
         assertEquals("28.0.0", activity.mPrefs.getString(Constants.NEWS_WEB_VERSION_NUMBER_STRING, null));
         assertEquals(0, folderCount());
+    }
+
+    @Test
+    public void loginHasToWaitForARunningSync() {
+        ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", true);
+        try {
+            login();
+
+            assertEquals(activity.getString(R.string.sync_running_please_wait), latestDialogText());
+            assertEquals(0, server.getRequestCount());
+        } finally {
+            ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", false);
+        }
     }
 
     private void login() {
