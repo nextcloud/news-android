@@ -23,7 +23,7 @@ package de.luhmer.owncloudnewsreader;
 
 import static androidx.annotation.VisibleForTesting.PROTECTED;
 import static de.luhmer.owncloudnewsreader.LoginDialogActivity.RESULT_LOGIN;
-import static de.luhmer.owncloudnewsreader.LoginDialogActivity.ShowAlertDialog;
+import static de.luhmer.owncloudnewsreader.LoginDialogActivity.showNewsAppMissingDialog;
 import static de.luhmer.owncloudnewsreader.SettingsActivity.PREF_SERVER_SETTINGS;
 
 import android.Manifest;
@@ -76,7 +76,6 @@ import com.nextcloud.android.sso.exceptions.AccountImportCancelledException;
 import com.nextcloud.android.sso.exceptions.NextcloudFilesAppAccountNotFoundException;
 import com.nextcloud.android.sso.exceptions.NextcloudFilesAppAccountPermissionNotGrantedException;
 import com.nextcloud.android.sso.exceptions.NextcloudFilesAppNotSupportedException;
-import com.nextcloud.android.sso.exceptions.NextcloudHttpRequestFailedException;
 import com.nextcloud.android.sso.exceptions.NoCurrentAccountSelectedException;
 import com.nextcloud.android.sso.exceptions.SSOException;
 import com.nextcloud.android.sso.exceptions.TokenMismatchException;
@@ -108,6 +107,7 @@ import de.luhmer.owncloudnewsreader.database.model.Folder;
 import de.luhmer.owncloudnewsreader.database.model.RssItem;
 import de.luhmer.owncloudnewsreader.databinding.ActivityNewsreaderBinding;
 import de.luhmer.owncloudnewsreader.helper.DatabaseUtilsKt;
+import de.luhmer.owncloudnewsreader.helper.NewsAppAvailability;
 import de.luhmer.owncloudnewsreader.helper.ThemeChooser;
 import de.luhmer.owncloudnewsreader.model.OcsUser;
 import de.luhmer.owncloudnewsreader.reader.nextcloud.RssItemObservable;
@@ -467,14 +467,10 @@ public class NewsReaderListActivity extends PodcastFragmentActivity implements
             exception = exception.getCause();
         }
 
-        if(exception instanceof SSOException){
-            if(exception instanceof NextcloudHttpRequestFailedException && ((NextcloudHttpRequestFailedException) exception).getStatusCode() == 302) {
-                ShowAlertDialog(
-                        getString(R.string.login_dialog_title_error),
-                        getString(R.string.login_dialog_text_news_app_not_installed_on_server,
-                                "https://github.com/nextcloud/news/blob/master/docs/install.md#installing-from-the-app-store"),
-                        this);
-            } else if (exception instanceof TokenMismatchException) {
+        if (NewsAppAvailability.isNewsAppMissing(exception)) {
+            showNewsAppMissingDialog(this);
+        } else if(exception instanceof SSOException){
+            if (exception instanceof TokenMismatchException) {
 				Toast.makeText(NewsReaderListActivity.this, "Token out of sync. Please reauthenticate", Toast.LENGTH_LONG).show();
 				try {
 					SingleAccountHelper.reauthenticateCurrentAccount(this);
