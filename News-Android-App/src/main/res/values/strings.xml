@@ -147,6 +147,7 @@
         <item quantity="other">Downloaded %d old items</item>
     </plurals>
     <string name="toast_no_more_downloads_available">No further items available</string>
+    <string name="toast_tts_not_available">Could not start text-to-speech. Please check the speech engine in your device settings.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Fetched %d item so far …</item>
         <item quantity="other">Fetched %d items so far …</item>
