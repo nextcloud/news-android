@@ -23,8 +23,8 @@ android {
 
         vectorDrawables.useSupportLibrary = true
 
-        versionCode 198
-        versionName "0.9.9.97"
+        versionCode 199
+        versionName "0.9.9.98"
     }
 
     buildFeatures {
