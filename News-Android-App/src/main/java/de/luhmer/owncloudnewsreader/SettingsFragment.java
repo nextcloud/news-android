@@ -71,6 +71,7 @@ import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.helper.ImageHandler;
 import de.luhmer.owncloudnewsreader.helper.NewsFileUtils;
 import de.luhmer.owncloudnewsreader.helper.PostDelayHandler;
+import de.luhmer.owncloudnewsreader.services.SyncWorker;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 
@@ -338,6 +339,16 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
 
     public void checkForUnsycedChangesInDatabaseAndResetDatabase(final Context context) {
+        // A running sync would continue after the reset, without the articles it has already stored
+        if (SyncWorker.isSyncRunning()) {
+            new AlertDialog.Builder(context)
+                    .setTitle(R.string.warning)
+                    .setMessage(R.string.sync_running_please_wait)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+
         DatabaseConnectionOrm dbConn = new DatabaseConnectionOrm(context);
         boolean resetDatabase = !dbConn.areThereAnyUnsavedChangesInDatabase();
 

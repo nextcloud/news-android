@@ -103,7 +103,7 @@ public class LoginDialogActivityTest {
         try {
             login();
 
-            assertEquals(activity.getString(R.string.login_dialog_text_sync_running), latestDialogText());
+            assertEquals(activity.getString(R.string.sync_running_please_wait), latestDialogText());
             assertEquals(0, server.getRequestCount());
         } finally {
             ReflectionHelpers.setStaticField(SyncWorker.class, "syncRunning", false);

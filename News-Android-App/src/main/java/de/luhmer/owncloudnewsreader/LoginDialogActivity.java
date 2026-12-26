@@ -159,7 +159,7 @@ public class LoginDialogActivity extends AppCompatActivity {
         if (!SyncWorker.isSyncRunning()) {
             return false;
         }
-        ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.login_dialog_text_sync_running), this);
+        ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.sync_running_please_wait), this);
         return true;
     }
 
