@@ -53,7 +53,6 @@ import com.nextcloud.android.sso.api.NextcloudAPI;
 import com.nextcloud.android.sso.exceptions.AccountImportCancelledException;
 import com.nextcloud.android.sso.exceptions.AndroidGetAccountsPermissionNotGranted;
 import com.nextcloud.android.sso.exceptions.NextcloudFilesAppNotInstalledException;
-import com.nextcloud.android.sso.exceptions.NextcloudHttpRequestFailedException;
 import com.nextcloud.android.sso.helper.SingleAccountHelper;
 import com.nextcloud.android.sso.helper.VersionCheckHelper;
 import com.nextcloud.android.sso.model.SingleSignOnAccount;
@@ -67,7 +66,10 @@ import javax.inject.Inject;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.databinding.ActivityLoginDialogBinding;
 import de.luhmer.owncloudnewsreader.di.ApiProvider;
+import de.luhmer.owncloudnewsreader.helper.GsonConfig;
+import de.luhmer.owncloudnewsreader.helper.NewsAppAvailability;
 import de.luhmer.owncloudnewsreader.model.NextcloudNewsVersion;
+import de.luhmer.owncloudnewsreader.reader.nextcloud.NewsAPI;
 import de.luhmer.owncloudnewsreader.ssl.MemorizingTrustManager;
 import de.luhmer.owncloudnewsreader.ssl.OkHttpSSLClient;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -114,7 +116,8 @@ public class LoginDialogActivity extends AppCompatActivity {
     // UI references.
     protected ActivityLoginDialogBinding binding;
 
-    private SingleSignOnAccount importedAccount = null;
+    // Connection to the Files app that is only used to verify a login
+    private NextcloudAPI mLoginCheckSsoApi = null;
     private boolean mPasswordVisible = false;
     private final View.OnClickListener TogglePasswordVisibilityListener = new View.OnClickListener() {
         @Override
@@ -228,35 +231,52 @@ public class LoginDialogActivity extends AppCompatActivity {
         return pDialog;
     }
 
-    private void loginSingleSignOn() {
+    private void loginSingleSignOn(final SingleSignOnAccount account) {
         final ProgressDialog dialogLogin = buildPendingDialogWhileLoggingIn();
         dialogLogin.show();
 
-        Editor editor = mPrefs.edit();
-        editor.putString(SettingsActivity.EDT_OWNCLOUDROOTPATH_STRING, importedAccount.url);
-        editor.putString(SettingsActivity.EDT_PASSWORD_STRING, importedAccount.token);
-        editor.putString(SettingsActivity.EDT_USERNAME_STRING, importedAccount.name);
-        editor.putBoolean(SettingsActivity.SW_USE_SINGLE_SIGN_ON, true);
-        editor.commit();
-
-        resetDatabase();
-
-        SingleAccountHelper.commitCurrentAccount(this, importedAccount.name);
-
-        mApi.initApi(new NextcloudAPI.ApiConnectedListener() {
+        closeLoginCheckSsoApi();
+        mLoginCheckSsoApi = new NextcloudAPI(getApplicationContext(), account, GsonConfig.GetGson(), new NextcloudAPI.ApiConnectedListener() {
             @Override
             public void onConnected() {
                 Log.d(TAG, "onConnected() called");
-                finishLogin(dialogLogin);
+                runOnUiThread(() -> {
+                    if (mLoginCheckSsoApi == null) {
+                        return; // the login has been verified already, this is just a reconnect
+                    }
+                    verifyLogin(dialogLogin, mApi.createNewsApi(mLoginCheckSsoApi), () -> {
+                        saveLogin(account.url, account.name, account.token, true);
+                        SingleAccountHelper.commitCurrentAccount(LoginDialogActivity.this, account.name);
+                    });
+                });
             }
 
             @Override
             public void onError(Exception ex) {
-                dialogLogin.dismiss();
                 Log.d(TAG, "onError() called with: ex = [" + ex + "]");
-                ShowAlertDialog(getString(R.string.login_dialog_title_error), ex.getMessage(), LoginDialogActivity.this);
+                runOnUiThread(() -> {
+                    closeLoginCheckSsoApi();
+                    dialogLogin.dismiss();
+                    ShowAlertDialog(getString(R.string.login_dialog_title_error), ex.getMessage(), LoginDialogActivity.this);
+                });
             }
         });
+    }
+
+    private void closeLoginCheckSsoApi() {
+        if (mLoginCheckSsoApi != null) {
+            mLoginCheckSsoApi.close();
+            mLoginCheckSsoApi = null;
+        }
+    }
+
+    private void saveLogin(String rootPath, String username, String password, boolean useSingleSignOn) {
+        Editor editor = mPrefs.edit();
+        editor.putString(SettingsActivity.EDT_OWNCLOUDROOTPATH_STRING, rootPath);
+        editor.putString(SettingsActivity.EDT_PASSWORD_STRING, password);
+        editor.putString(SettingsActivity.EDT_USERNAME_STRING, username);
+        editor.putBoolean(SettingsActivity.SW_USE_SINGLE_SIGN_ON, useSingleSignOn);
+        editor.commit();
     }
 
     /**
@@ -324,32 +344,14 @@ public class LoginDialogActivity extends AppCompatActivity {
             // form field with an error.
             focusView.requestFocus();
         } else {
-            Editor editor = mPrefs.edit();
-            editor.putString(SettingsActivity.EDT_OWNCLOUDROOTPATH_STRING, mOc_root_path);
-            editor.putString(SettingsActivity.EDT_PASSWORD_STRING, mPassword);
-            editor.putString(SettingsActivity.EDT_USERNAME_STRING, mUsername);
-            editor.putBoolean(SettingsActivity.SW_USE_SINGLE_SIGN_ON, false);
-            editor.commit();
-
-            resetDatabase();
-
             final ProgressDialog dialogLogin = buildPendingDialogWhileLoggingIn();
             dialogLogin.show();
 
-            mApi.initApi(new NextcloudAPI.ApiConnectedListener() {
-                @Override
-                public void onConnected() {
-                    Log.d(TAG, "onConnected() called");
-                    finishLogin(dialogLogin);
-                }
-
-                @Override
-                public void onError(Exception ex) {
-                    dialogLogin.dismiss();
-                    Log.d(TAG, "onError() called with: ex = [" + ex + "]");
-                    ShowAlertDialog(getString(R.string.login_dialog_title_error), ex.getMessage(), LoginDialogActivity.this);
-                }
-            });
+            final String rootPath = mOc_root_path;
+            final String username = mUsername;
+            final String password = mPassword;
+            verifyLogin(dialogLogin, mApi.createNewsApi(rootPath, username, password),
+                    () -> saveLogin(rootPath, username, password, false));
         }
     }
 
@@ -359,12 +361,19 @@ public class LoginDialogActivity extends AppCompatActivity {
         dbConn.resetDatabase();
     }
 
-    private void finishLogin(final ProgressDialog dialogLogin) {
-        mApi.getNewsAPI().version()
+    /**
+     * Checks that the News app on the server can be reached and only then replaces the current
+     * account. If the check fails, the current account and its articles are left untouched.
+     *
+     * @param newsApi   API for the account that should be verified
+     * @param saveLogin stores the verified account
+     */
+    private void verifyLogin(final ProgressDialog dialogLogin, final NewsAPI newsApi, final Runnable saveLogin) {
+        newsApi.version()
                 .subscribeOn(Schedulers.newThread())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(new Observer<>() {
-                    boolean loginSuccessful = false;
+                    String newsVersion = null;
 
                     @Override
                     public void onSubscribe(@NonNull Disposable d) {
@@ -375,30 +384,19 @@ public class LoginDialogActivity extends AppCompatActivity {
                     public void onNext(@NonNull NextcloudNewsVersion version) {
                         Log.v(TAG, "onNext() called with: status = [" + version.version + "]");
 
-                        loginSuccessful = true;
-                        mPrefs.edit().putString(Constants.NEWS_WEB_VERSION_NUMBER_STRING, version.version).apply();
-
-                        if (version.version.equals("0")) {
-                            ShowAlertDialog(getString(R.string.login_dialog_title_error), getString(R.string.login_dialog_text_zero_version_code), LoginDialogActivity.this);
-                            loginSuccessful = false;
-                        }
-
-                        importedAccount = null;
+                        newsVersion = version.version;
                     }
 
                     @Override
                     public void onError(@NonNull Throwable e) {
+                        closeLoginCheckSsoApi();
                         dialogLogin.dismiss();
                         Log.v(TAG, "onError() called with: e = [" + e + "]");
 
                         Throwable t = OkHttpSSLClient.HandleExceptions(e);
 
-                        if (t instanceof NextcloudHttpRequestFailedException && ((NextcloudHttpRequestFailedException) t).getStatusCode() == 302) {
-                            ShowAlertDialog(
-                                    getString(R.string.login_dialog_title_error),
-                                    getString(R.string.login_dialog_text_news_app_not_installed_on_server,
-                                            "https://github.com/nextcloud/news/blob/master/docs/install.md#installing-from-the-app-store"),
-                                    LoginDialogActivity.this);
+                        if (NewsAppAvailability.isNewsAppMissing(t)) {
+                            showNewsAppMissingDialog(LoginDialogActivity.this);
                         } else {
                             ShowAlertDialog(getString(R.string.login_dialog_title_error), t.getMessage(), LoginDialogActivity.this);
                         }
@@ -406,17 +404,55 @@ public class LoginDialogActivity extends AppCompatActivity {
 
                     @Override
                     public void onComplete() {
-                        dialogLogin.dismiss();
+                        closeLoginCheckSsoApi();
+                        Log.v(TAG, "onComplete() called - News version: " + newsVersion);
 
-                        Log.v(TAG, "onComplete() called - Login successful: " + loginSuccessful);
-
-                        if (loginSuccessful) {
-                            Intent returnIntent = new Intent();
-                            setResult(RESULT_OK, returnIntent);
-                            finish();
+                        if (newsVersion == null || newsVersion.equals("0")) {
+                            dialogLogin.dismiss();
+                            String message = newsVersion == null ? null : getString(R.string.login_dialog_text_zero_version_code);
+                            ShowAlertDialog(getString(R.string.login_dialog_title_error), message, LoginDialogActivity.this);
+                            return;
                         }
+
+                        saveLogin.run();
+                        mPrefs.edit().putString(Constants.NEWS_WEB_VERSION_NUMBER_STRING, newsVersion).apply();
+                        resetDatabase();
+                        activateLogin(dialogLogin);
                     }
                 });
+    }
+
+    /**
+     * Switches the app to the account that has just been saved and closes the login screen.
+     */
+    private void activateLogin(final ProgressDialog dialogLogin) {
+        mApi.initApi(new NextcloudAPI.ApiConnectedListener() {
+            @Override
+            public void onConnected() {
+                runOnUiThread(() -> {
+                    dialogLogin.dismiss();
+                    setResult(RESULT_OK, new Intent());
+                    finish();
+                });
+            }
+
+            @Override
+            public void onError(Exception ex) {
+                Log.d(TAG, "onError() called with: ex = [" + ex + "]");
+                runOnUiThread(() -> {
+                    dialogLogin.dismiss();
+                    ShowAlertDialog(getString(R.string.login_dialog_title_error), ex.getMessage(), LoginDialogActivity.this);
+                });
+            }
+        });
+    }
+
+    public static void showNewsAppMissingDialog(Activity activity) {
+        ShowAlertDialog(
+                activity.getString(R.string.login_dialog_title_error),
+                activity.getString(R.string.login_dialog_text_news_app_not_installed_on_server,
+                        "https://github.com/nextcloud/news/blob/master/docs/install.md#installing-from-the-app-store"),
+                activity);
     }
 
     public static void ShowAlertDialog(String title, String text, Activity activity) {
@@ -440,10 +476,7 @@ public class LoginDialogActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         try {
-            AccountImporter.onActivityResult(requestCode, resultCode, data, LoginDialogActivity.this, account -> {
-                LoginDialogActivity.this.importedAccount = account;
-                loginSingleSignOn();
-            });
+            AccountImporter.onActivityResult(requestCode, resultCode, data, LoginDialogActivity.this, this::loginSingleSignOn);
         } catch (AccountImportCancelledException ignored) {
         }
     }
