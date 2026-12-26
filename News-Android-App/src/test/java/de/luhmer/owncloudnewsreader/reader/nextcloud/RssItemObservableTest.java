@@ -1,0 +1,171 @@
+package de.luhmer.owncloudnewsreader.reader.nextcloud;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import de.luhmer.owncloudnewsreader.FakeNewsServer;
+import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
+import de.luhmer.owncloudnewsreader.database.DatabaseHelperOrm;
+import de.luhmer.owncloudnewsreader.database.model.RssItem;
+import io.reactivex.rxjava3.core.Observable;
+
+/**
+ * The initial sync may be interrupted at any time and has to be continued by the next sync.
+ */
+@RunWith(RobolectricTestRunner.class)
+public class RssItemObservableTest {
+
+    private static final int BATCH = RssItemObservable.INITIAL_SYNC_BATCH_SIZE;
+    private static final int UNREAD = 2 * BATCH + 10;
+    private static final int STARRED = 5;
+
+    private static final BooleanSupplier NOT_STOPPED = () -> false;
+    private final BooleanSupplier stopAfterFirstRequest = () -> !requests().isEmpty();
+
+    private FakeNewsServer server;
+    private DatabaseConnectionOrm dbConn;
+    private SharedPreferences prefs;
+
+    @Before
+    public void setUp() throws IOException {
+        // Robolectric closes the database after each test, so drop the cached session
+        ReflectionHelpers.setStaticField(DatabaseHelperOrm.class, "daoSession", null);
+        Context context = RuntimeEnvironment.getApplication();
+        dbConn = new DatabaseConnectionOrm(context);
+        prefs = context.getSharedPreferences("RssItemObservableTest", Context.MODE_PRIVATE);
+
+        server = new FakeNewsServer();
+        // The oldest article was changed last, so an incremental sync returns none of the others
+        for (int id = 1; id <= UNREAD; id++) {
+            server.addItem(id, true, false, id == 1 ? 9000 : 1000);
+        }
+        for (int id = UNREAD + 1; id <= UNREAD + STARRED; id++) {
+            server.addItem(id, false, true, 1000);
+        }
+    }
+
+    @After
+    public void tearDown() throws IOException {
+        server.close();
+    }
+
+    @Test
+    public void downloadsUnreadAndStarredArticles() {
+        assertEquals(List.of(BATCH, 2 * BATCH, UNREAD, UNREAD + STARRED), sync(NOT_STOPPED));
+
+        assertEquals(UNREAD + STARRED, storedItems());
+        assertEquals(List.of("unread 0", "unread " + BATCH, "unread " + 2 * BATCH, "starred 0"), requests());
+    }
+
+    @Test
+    public void syncsIncrementallyOnceCompleted() {
+        sync(NOT_STOPPED);
+        requests().clear();
+
+        sync(NOT_STOPPED);
+
+        assertEquals(List.of("updated"), requests());
+    }
+
+    @Test
+    public void continuesAfterBeingStopped() {
+        sync(stopAfterFirstRequest);
+        assertEquals(BATCH, storedItems());
+        requests().clear();
+
+        sync(NOT_STOPPED);
+
+        assertEquals(List.of("unread " + BATCH, "unread " + 2 * BATCH, "starred 0"), requests());
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void continuesAfterFailedRequest() {
+        server.failingRequest = "unread " + BATCH;
+        assertThrows(RuntimeException.class, () -> sync(NOT_STOPPED));
+        assertEquals(BATCH, storedItems());
+
+        server.failingRequest = null;
+        sync(NOT_STOPPED);
+
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void continuesWithStarredArticles() {
+        server.failingRequest = "starred 0";
+        assertThrows(RuntimeException.class, () -> sync(NOT_STOPPED));
+        assertEquals(UNREAD, storedItems());
+        requests().clear();
+
+        server.failingRequest = null;
+        sync(NOT_STOPPED);
+
+        assertEquals(List.of("starred 0"), requests());
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void articlesFromElsewhereDontMoveThePosition() {
+        sync(stopAfterFirstRequest);
+        // e.g. "download more items" while the initial sync is still incomplete
+        dbConn.insertNewItems(List.of(item(UNREAD)));
+
+        sync(NOT_STOPPED);
+
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void startsAgainAfterNewLogin() {
+        sync(stopAfterFirstRequest);
+        dbConn.resetDatabase();
+
+        sync(NOT_STOPPED);
+
+        assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    /**
+     * @return the reported progress
+     */
+    private List<Integer> sync(BooleanSupplier isStopped) {
+        return Observable.fromPublisher(new RssItemObservable(dbConn, server.createApi(), prefs, isStopped)).toList().blockingGet();
+    }
+
+    private List<String> requests() {
+        return server.requests;
+    }
+
+    private long storedItems() {
+        return dbConn.getLongValueBySQL("SELECT COUNT(*) FROM RSS_ITEM");
+    }
+
+    private static RssItem item(long id) {
+        RssItem item = new RssItem();
+        item.setId(id);
+        item.setFeedId(1);
+        item.setAuthor("");
+        item.setGuid("guid-" + id);
+        item.setGuidHash("hash-" + id);
+        item.setFingerprint("");
+        item.setLastModified(new Date(1000));
+        return item;
+    }
+}

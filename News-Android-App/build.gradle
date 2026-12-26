@@ -120,6 +120,7 @@ final ESPRESSO_VERSION = '3.7.0'
 final OKHTTP_VERSION = '5.5.1'
 final MOCKITO_VERSION = '5.25.0'
 final RETROFIT_VERSION = '3.0.0'
+final WORK_VERSION = '2.11.2' // 2.12.0 requires minSdk 24
 
 dependencies {
     // core android studio module
@@ -137,6 +138,7 @@ dependencies {
     implementation "androidx.preference:preference:1.2.1"
     implementation 'androidx.core:core-splashscreen:1.2.0'
     implementation "androidx.media:media:1.7.1"
+    implementation "androidx.work:work-runtime:${WORK_VERSION}"
 
     // https://mvnrepository.com/artifact/com.google.android.material/material
     implementation "com.google.android.material:material:1.14.0"
@@ -211,6 +213,7 @@ dependencies {
     //androidTestImplementation 'com.google.dexmaker:dexmaker-mockito:1.2'
 
     testImplementation 'org.robolectric:robolectric:4.18.1'
+    testImplementation "androidx.work:work-testing:${WORK_VERSION}"
 
     // Core library
     androidTestImplementation 'androidx.test:core:1.7.0'
