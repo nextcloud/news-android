@@ -53,7 +53,11 @@ public class FakeNewsServer implements AutoCloseable {
                 .create(NewsAPI.class);
     }
 
+    /**
+     * Adds an article or replaces the one with the same id.
+     */
     public void addItem(long id, boolean unread, boolean starred, long lastModified) {
+        items.removeIf(item -> (long) item.get("id") == id);
         items.add(Map.ofEntries(Map.entry("id", id), Map.entry("feedId", 1),
                 Map.entry("guid", "guid-" + id), Map.entry("guidHash", "hash-" + id),
                 Map.entry("url", "https://example.com/" + id), Map.entry("title", "Article " + id),
@@ -68,7 +72,9 @@ public class FakeNewsServer implements AutoCloseable {
         String body = "{\"" + path + "\":[]}";
         if (path.equals("items/updated")) {
             request = "updated";
-            long lastModified = Long.parseLong(url.queryParameter("lastModified"));
+            // like the real server, which stores microseconds but also accepts seconds
+            String parameter = url.queryParameter("lastModified");
+            long lastModified = Long.parseLong(parameter) * (parameter.length() <= 10 ? 1_000_000 : 1);
             body = toJson(items.stream()
                     .filter(item -> (long) item.get("lastModified") >= lastModified)
                     .collect(Collectors.toList()));

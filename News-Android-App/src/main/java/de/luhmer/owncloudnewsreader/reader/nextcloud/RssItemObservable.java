@@ -54,6 +54,10 @@ public class RssItemObservable implements Publisher<Integer> {
     private static final String INITIAL_SYNC_OFFSET = "INITIAL_SYNC_OFFSET";
     private static final String INITIAL_SYNC_STARRED = "INITIAL_SYNC_STARRED";
 
+    // Start of the initial sync in seconds, only present until the first incremental sync succeeded
+    private static final String INITIAL_SYNC_START = "INITIAL_SYNC_START";
+    private static final long CLOCK_TOLERANCE_SECONDS = 60 * 60; // the clock of the phone may be ahead
+
     private final BooleanSupplier mIsStopped;
 
     /**
@@ -144,8 +148,12 @@ public class RssItemObservable implements Publisher<Integer> {
 
             // long highestItemIdBeforeSync = mDbConn.getHighestItemId();
 
+            // The initial sync doesn't notice if an article changes after it was downloaded, so the
+            // first incremental sync has to ask for all changes since the initial sync started
+            long updatedSince = mPrefs.getLong(INITIAL_SYNC_START, lastModified);
+
             // Get all updated items
-            mNewsApi.updatedItems(lastModified, Integer.parseInt(FeedItemTags.ALL.toString()), 0)
+            mNewsApi.updatedItems(updatedSince, Integer.parseInt(FeedItemTags.ALL.toString()), 0)
                     .flatMap((Function<ResponseBody, ObservableSource<RssItem>>) responseBody -> events(responseBody.source()))
                     .subscribe(new Observer<>() {
                         int totalUpdatedUnreadItemCount = 0;
@@ -161,8 +169,8 @@ public class RssItemObservable implements Publisher<Integer> {
                             long rssLastModified = rssItem.getLastModified().getTime();
                             // Log.v(TAG, "onNext() rssItem: " + rssItem.getTitle() + " - " + rssItem.getLastModified());
 
-                            // If updated item is unread and last modification was different from last sync time
-                            if (!rssItem.getRead() && rssLastModified != lastModified) {
+                            // If updated item is unread and was modified after the last sync
+                            if (!rssItem.getRead() && rssLastModified > lastModified) {
                                 totalUpdatedUnreadItemCount++;
                             }
 
@@ -184,7 +192,10 @@ public class RssItemObservable implements Publisher<Integer> {
                             performDatabaseBatchInsert(mDbConn, buffer);
 
                             //If no exception occurs, set the number of updated items
-                            mPrefs.edit().putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, totalUpdatedUnreadItemCount).apply();
+                            mPrefs.edit()
+                                    .putInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, totalUpdatedUnreadItemCount)
+                                    .remove(INITIAL_SYNC_START)
+                                    .apply();
                         }
                     });
         }
@@ -192,6 +203,7 @@ public class RssItemObservable implements Publisher<Integer> {
 
     private void initialSync(Subscriber<? super Integer> subscriber, boolean startFromScratch) throws IOException {
         if (startFromScratch) {
+            mPrefs.edit().putLong(INITIAL_SYNC_START, System.currentTimeMillis() / 1000 - CLOCK_TOLERANCE_SECONDS).apply();
             saveInitialSyncPosition(false, 0);
         }
         boolean starred = mPrefs.getBoolean(INITIAL_SYNC_STARRED, false);

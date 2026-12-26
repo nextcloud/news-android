@@ -1,7 +1,9 @@
 package de.luhmer.owncloudnewsreader.reader.nextcloud;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -19,6 +21,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import de.luhmer.owncloudnewsreader.Constants;
 import de.luhmer.owncloudnewsreader.FakeNewsServer;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.database.DatabaseHelperOrm;
@@ -119,6 +122,30 @@ public class RssItemObservableTest {
 
         assertEquals(List.of("starred 0"), requests());
         assertEquals(UNREAD + STARRED, storedItems());
+    }
+
+    @Test
+    public void changesFromElsewhereDuringInitialSyncArrive() {
+        sync(stopAfterFirstRequest);
+        // an article that is already stored is read on another device, then a new article arrives
+        long now = System.currentTimeMillis() * 1000;
+        long newArticle = UNREAD + STARRED + 1;
+        server.addItem(1, false, false, now);
+        server.addItem(newArticle, true, false, now + 1_000_000);
+        sync(NOT_STOPPED);
+        assertEquals(newArticle, storedItems());
+        assertFalse(dbConn.getRssItemById(1).getRead());
+
+        sync(NOT_STOPPED);
+
+        assertTrue(dbConn.getRssItemById(1).getRead());
+        // the new article was already counted by the initial sync
+        assertEquals(0, prefs.getInt(Constants.LAST_UPDATE_NEW_ITEMS_COUNT_STRING, -1));
+
+        // afterwards, only changes since the latest one are requested
+        server.addItem(2, false, false, now - 1);
+        sync(NOT_STOPPED);
+        assertFalse(dbConn.getRssItemById(2).getRead());
     }
 
     @Test
