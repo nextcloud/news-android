@@ -1032,17 +1032,12 @@ public class NewsReaderListActivity extends PodcastFragmentActivity implements
 			NewsReaderDetailFragment ndf = getNewsReaderDetailFragment();
 			if (ndf != null) {
 				DatabaseConnectionOrm dbConn2 = new DatabaseConnectionOrm(this);
-				var deletedCount =dbConn2.markAllItemsAsReadForCurrentView();
+				int markedCount = dbConn2.markAllItemsAsReadForCurrentView();
 
 				reloadCountNumbersOfSlidingPaneAdapter();
 				ndf.refreshCurrentRssView();
 
-                var snackbar = makeFABAwareSnackbar(getResources().getQuantityString(
-                        R.plurals.marked_as_read_message,
-                        deletedCount,
-                        deletedCount
-                ), Snackbar.LENGTH_SHORT);
-                snackbar.show();
+                showSnackbarMarkedAsRead(markedCount);
 			}
 			return true;
 		} else if (itemId == R.id.menu_downloadMoreItems) {
@@ -1059,6 +1054,14 @@ public class NewsReaderListActivity extends PodcastFragmentActivity implements
 		}
 		return super.onOptionsItemSelected(item);
 	}
+
+    void showSnackbarMarkedAsRead(int markedCount) {
+        makeFABAwareSnackbar(getResources().getQuantityString(
+                R.plurals.marked_as_read_message,
+                markedCount,
+                markedCount
+        ), Snackbar.LENGTH_SHORT).show();
+    }
 
     private Snackbar makeFABAwareSnackbar(String text, int duration) {
         NewsReaderDetailFragment ndf = getNewsReaderDetailFragment();
