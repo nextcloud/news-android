@@ -232,7 +232,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">오류</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">뉴스 앱이 서버에 설치되거나 활성화되지 않은 것 같습니다. 먼저 서버에 뉴스 앱을 설정하려면 %1$s에 제공된 지침을 따라 주십시오.</string>
     <string name="login_dialog_text_something_went_wrong">무언가 잘못되었습니다 :(</string>
     <string name="login_dialog_text_zero_version_code">웹 뉴스 앱에서 버전 "0"을 반환했습니다. 다음 버그 보고를 참조하십시오: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">이 앱 버전은 Nextcloud News App과 호환되지 않습니다. 뉴스앱과 앱프레임워크를 업그레이드해주세요.</string>

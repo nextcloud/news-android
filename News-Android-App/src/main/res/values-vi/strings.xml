@@ -241,7 +241,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Lỗi</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Có vẻ như ứng dụng tin tức của bạn không được cài đặt hoặc kích hoạt trên máy chủ của bạn. Vui lòng làm theo hướng dẫn ở đây để thiết lập ứng dụng tin tức trên máy chủ của bạn trước tiên: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Có một lỗi gì đó :(</string>
     <string name="login_dialog_text_zero_version_code">Ứng dụng Web News đã trả lời Phiên bản \"0\". Vui lòng xem báo cáo lỗi sau: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Phiên bản ứng dụng này không tương thích với ứng dụng Nextcloud News của bạn. Vui lòng nâng cấp ứng dụng tin tức và khung mẫu ứng dụng.</string>

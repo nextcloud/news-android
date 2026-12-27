@@ -287,7 +287,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Ошибка</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Похоже, приложение «Новости» не установлено или не активировано на вашем сервере. Сначала установите его, следуя инструкции: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Что-то пошло не так :(</string>
     <string name="login_dialog_text_zero_version_code">Веб-версия приложения «Новости» вернула версию «0». Подробности смотрите в отчёте об ошибке: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Эта версия приложения несовместима с вашим серверным приложением «Новости». Обновите приложение «Новости» и appframework.</string>

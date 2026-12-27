@@ -275,7 +275,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Error</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Sembla com si la vostra aplicació de notícies no estigués instal·lada o activada al vostre servidor. Si us plau, seguiu aquestes instruccions per configurar-la primer al vostre servidor: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Alguna cosa ha fallat :(</string>
     <string name="login_dialog_text_zero_version_code">L\'aplicació de notícies de web ha retornat la versió \"0\". Si us plau, feu un cop d\'ull al següent informe d\'error: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Aquesta versió d\'aplicació no és compatible amb la vostra aplicació de notícies de Nextcloud. Si us plau, actualitzeu l\'aplicació de notícies i el seu marc de treball.</string>

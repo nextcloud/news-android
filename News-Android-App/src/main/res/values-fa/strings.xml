@@ -275,7 +275,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">خطا</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">به نظر می‌رسد کارهٔ اخبار روی کارسازتان نصب یا فعّال نشده است. لطفاً برای برپایی کارهٔ اخبار روی کارسازتان، ابتدا روشی که این‌جا گفته شده را دنبال کنید: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">چیزی اشتباه شد ) :</string>
     <string name="login_dialog_text_zero_version_code">کارهٔ اخبار وب نگارش «۰»را بازگرداند. لطفاً به گزارش مشکل زیر نگاهی بیندازید: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">نگارش کاره با کارهٔ اخبار نکست‌کلودتان سازگار نیست. لطفاً کارهٔ اخبار و چارچوب کاره را ارتقا دهید.</string>

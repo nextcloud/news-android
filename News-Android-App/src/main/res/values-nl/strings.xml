@@ -275,7 +275,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Fout</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Het lijkt erop dat de Nieuws-app niet is geïnstalleerd of geactiveerd op je server. Volg eerst de instructies hier om de Nieuws-app op je server te installeren: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Er ging iets verkeerd :(</string>
     <string name="login_dialog_text_zero_version_code">De webapp Nieuws gaf versie \"0\" terug. Bekijk het volgende foutrapport: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Deze appversie is niet compatibel met je Nextcloud Nieuws-app. Werk de app Nieuws en het appframework bij.</string>

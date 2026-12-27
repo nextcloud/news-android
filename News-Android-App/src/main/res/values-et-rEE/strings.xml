@@ -275,7 +275,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Viga</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Tundub uudisterakendus pole serverisse paigaldatud. Palun esmalt paigalda või lase paigaldada järgnevate juhiste alusel uudisterakendus oma serverisse: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Midagi läks valesti :(</string>
     <string name="login_dialog_text_zero_version_code">Veebirakendus Nextcloudi serveris andis päringu vastuseks versiooni „0“. Asajakohast teavet leiad siit veakirjeldusest: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">See rakendus ei ühildu uudisterakendusega Nexctcloudi serveris. Palun uuenda uudisterakendus ja sellega seotud teegid või palu seda teistel teha.</string>

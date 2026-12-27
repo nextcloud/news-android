@@ -220,7 +220,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">שגיאה</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">נראה כי יישומון החדשות שלך לא מותקן או מופעל בשרת שלך. נא לעקוב אחר ההנחיות שמסופקות כאן כדי להתקין את יישומון החדשות על השרת שלך: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">משהו השתבש :(</string>
     <string name="login_dialog_text_zero_version_code">יישומון החדשות המקוון החזיר שמספר הגרסה שלו היא „0”. נא לעיין בדיווח התקלה הבא: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">גרסת יישומון זו אינה תואמת ליישומון החדשות שלך ב־Nextcloud. נא לשדרג את יישומון החדשות ואת סביבת עבודת היישומונים.</string>

@@ -275,7 +275,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Fel</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Det verkar som att nyhetsappen inte är installerad eller aktiverad på servern. Följ instruktionerna här för att konfigurera den på servern: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Något gick fel :(</string>
     <string name="login_dialog_text_zero_version_code">Nyhetsappen på webben returnerade version ”0”. Se följande felrapport: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Den här appversionen är inte kompatibel med Nextcloud News-appen. Uppgradera nyhetsappen och AppFramework.</string>

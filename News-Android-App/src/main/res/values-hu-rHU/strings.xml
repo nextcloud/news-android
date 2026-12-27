@@ -271,7 +271,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Hiba</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Úgy tűnik hogy a hírek alkalmazás nincs telepítve vagy aktiválva a kiszolgálóján. Először kövesse az utasításokat, hogy telepítse a hírek alkalmazást a kiszolgálójára: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Valami balul sült el :(</string>
     <string name="login_dialog_text_zero_version_code">A Webes hírek alkalmazás 0-s verziót adott vissza. Olvassa el ezt a hibajelentést: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Az alkalmazás nem kompatibilis a Nextcloud hírek alkalmazásával. Frissítse a hírek alkalmazást és az alkalmazás-keretrendszert.</string>
