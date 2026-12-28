@@ -138,6 +138,7 @@
         <item quantity="other">Alla on laaditud %d vana kirjet</item>
     </plurals>
     <string name="toast_no_more_downloads_available">Rohkem kirjeid pole saadaval</string>
+    <string name="toast_tts_not_available">Kõnesünteesi käivitamine ei õnnestunud. Vaata oma nutiseadme kõnesünteesimootori seadistusi.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Seni on laaditud %d kirje…</item>
         <item quantity="other">Seni on laaditud %d kirjet…</item>
@@ -275,6 +276,7 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Viga</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Tundub, et uudiste rakendus pole sinu Nextcloudi serverisse paigaldatud. See Androidi rakendus töötab vaid koos serveripoolse rakendusega. Palun kontrolli, kas serveri aadress on õige ning paigalda see rakendus serverisse või palu serveri haldajal seda teha: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Midagi läks valesti :(</string>
     <string name="login_dialog_text_zero_version_code">Veebirakendus Nextcloudi serveris andis päringu vastuseks versiooni „0“. Asajakohast teavet leiad siit veakirjeldusest: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">See rakendus ei ühildu uudisterakendusega Nexctcloudi serveris. Palun uuenda uudisterakendus ja sellega seotud teegid või palu seda teistel teha.</string>

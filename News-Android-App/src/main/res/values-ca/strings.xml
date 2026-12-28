@@ -270,7 +270,7 @@
     <string name="content_desc_add_to_favorites">Afegeix a favorits</string>
     <string name="content_desc_remove_from_favorites">Suprimeix dels preferits</string>
     <string name="content_desc_show_password">Mostra la contrasenya</string>
-    <string name="content_desc_delete">Eliminar</string>
+    <string name="content_desc_delete">Suprimeix</string>
     <string name="content_desc_download">Baixa</string>
 
     <!-- Login Dialog -->

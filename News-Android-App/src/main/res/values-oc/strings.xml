@@ -140,6 +140,9 @@
     <string name="login_dialog_title_error">Error</string>
     <string name="login_dialog_text_something_went_wrong">Un problèma s\'es produsit :-(</string>
     <string name="login_dialog_title_security_warning">Avertiment de seguretat</string>
+    <string name="login_dialog_select_account_unknown_error_toast">Something went wrong. Please try again.</string>
+
+
     <!-- Data & Sync -->
     <string name="pref_header_data_sync">Donadas &amp; sincronizacion</string>
     <string name="pref_title_clearCache">Voidar l\'escondedor</string>

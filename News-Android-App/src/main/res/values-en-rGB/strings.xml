@@ -138,6 +138,7 @@
         <item quantity="other">Downloaded %d old items</item>
     </plurals>
     <string name="toast_no_more_downloads_available">No further items available</string>
+    <string name="toast_tts_not_available">Could not start text-to-speech. Please check the speech engine in your device settings.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Fetched %d item so far …</item>
         <item quantity="other">Fetched %d items so far …</item>
@@ -275,6 +276,7 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Error</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">It looks like the News app is not installed or enabled on your Nextcloud server. This Android app only works together with it. Please check the server address and install the News app on your server first, or ask your administrator or provider to do so: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Something went wrong :(</string>
     <string name="login_dialog_text_zero_version_code">The Web News App returned Version \"0\". Please take a look at the following bug report: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">This App version is not compatible with your Nextcloud News App. Please upgrade the news app and the appframework.</string>
