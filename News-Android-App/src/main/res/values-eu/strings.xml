@@ -138,6 +138,7 @@
         <item quantity="other">%d elementu zahar deskargatu dira</item>
     </plurals>
     <string name="toast_no_more_downloads_available">Ez dago elementu gehiago eskuragarri</string>
+    <string name="toast_tts_not_available">Ezin izan da testutik-ahotsera abiarazi. Egiaztatu ahots-motorra zure gailuaren ezarpenetan.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Elementu %d eskuratu da orain arte ...</item>
         <item quantity="other">%d elementu eskuratu dira orain arte...</item>
@@ -275,6 +276,7 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Errorea</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Badirudi Albisteak aplikazioa ez dagoela instalatuta edo gaituta zure Nextcloud zerbitzarian. Android aplikazio honek harekin batera soilik funtzionatzen du. Egiaztatu zerbitzariaren helbidea eta instalatu lehenik Albisteak aplikazioa zure zerbitzarian, edo eskatu zure administratzaileari edo hornitzaileari egin dezan: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Zerbait oker joan da :(</string>
     <string name="login_dialog_text_zero_version_code">Albisteen web aplikazioak \"0\" bertsioa itzuli du. Mesedez eman begiratu bat honako errore txostenari: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Aplikazioaren bertsio hau ez da zure Nextcloud Berriak aplikazioarekin bateragarria. Mesedez, bertsio-berritu berrien aplikazioa eta app framework-a.</string>
