@@ -246,7 +246,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Грешка</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Изглежда, че приложението за новини не е инсталирано/включено на сървъра. Следвайте следните инструкции: %1$s, за да настроите приложението за новини на сървъра.</string>
     <string name="login_dialog_text_something_went_wrong">Възникна проблем :(</string>
     <string name="login_dialog_text_zero_version_code">Приложението Web News върна версия „0“. Моля, разгледайте следния доклад за грешки: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Версията на мобилното приложение не е съвместима с версията на Nextcloud приложението. Моля актуализирайте приложението и appframework.</string>

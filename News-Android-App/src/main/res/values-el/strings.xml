@@ -266,7 +266,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Σφάλμα</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Η εφαρμογή ειδήσεων δεν είναι εγκατεστημένη ή είναι ανενεργή στον διακομιστή. Παρακαλώ ακολουθήστε τις παρακάτω οδηγίες για ενεργοποίησή της %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Κάτι πήγε στραβά :(</string>
     <string name="login_dialog_text_zero_version_code">Η εφαρμογή Web News App επιστρέφει Έκδοση \"0\". Παρακαλώ ελέξτε την παρακάτω αναφορά βλάβης: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Η έκδοση αυτής της Εφαρμογής δεν είναι συμβατή με την Εφαρμογή Ειδήσεων του Nextclound.</string>

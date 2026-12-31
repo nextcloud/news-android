@@ -138,6 +138,7 @@
         <item quantity="other">Hentede %d gamle artikler</item>
     </plurals>
     <string name="toast_no_more_downloads_available">Der er ikke flere artikler tilgængelige</string>
+    <string name="toast_tts_not_available">Oplæsning kunne ikke startes. Tjek oplæsningsmaskinen i enhedens indstillinger.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Hentede %d artikel indtil nu …</item>
         <item quantity="other">Hentede %d artikler indtil nu …</item>
@@ -161,7 +162,7 @@
 
     <string name="pref_title_general_search_in">Søg i</string>
 
-    <string name="pref_title_tts_settings">Talemaskine og stemme</string>
+    <string name="pref_title_tts_settings">Oplæsningsmaskine og stemme</string>
     <string name="pref_summary_tts_settings">Åbn systemindstillingerne for at vælge den maskine og stemme, der bruges til oplæsning af artikler</string>
 
     <string name="pref_general_search_in_title">Titel</string>
@@ -275,7 +276,7 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Fejl</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Det ser ud til, at nyhedsappen ikke er installeret eller aktiveret på din server. Følg vejledningen her for først at konfigurere nyhedsappen på din server: %1$s</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Det ser ud til, at nyhedsappen ikke er installeret eller aktiveret på din Nextcloud-server. Denne Android-app virker kun sammen med den. Tjek serveradressen, og installer først nyhedsappen på serveren, eller bed din administrator eller udbyder om at gøre det: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Noget gik galt :(</string>
     <string name="login_dialog_text_zero_version_code">Nyhedsappen på serveren returnerede version \"0\". Se følgende fejlrapport: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Denne version af appen er ikke kompatibel med din Nextcloud-nyhedsapp. Opgrader nyhedsappen og appframeworket.</string>

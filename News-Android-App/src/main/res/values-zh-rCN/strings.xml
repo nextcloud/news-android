@@ -265,7 +265,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">错误</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">您的服务器上似乎未安装或激活您的新闻应用。 请按照此处给出的说明在您的服务器上首先设置新闻应用：%1$s</string>
     <string name="login_dialog_text_something_went_wrong">有地方出错了 :(</string>
     <string name="login_dialog_text_zero_version_code">网页新闻应用返回的版本号为 “0”。请查阅以下bug报告：https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">此 App 版本与您的 Nextcloud 新闻应用版本不兼容。请更新新闻 app 和 appframework。</string>

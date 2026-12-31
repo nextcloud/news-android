@@ -271,7 +271,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Hitilafu</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Inaonekana programu yako ya habari haijasakinishwa au kuwezeshwa kwenye seva yako. Tafadhali fuata maagizo yaliyotolewa hapa ili kusanidi programu ya habari kwenye seva yako kwanza: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Hitilafu fulani imetokea :(</string>
     <string name="login_dialog_text_zero_version_code">Programu ya Habari za Wavuti ilirudisha Toleo \"0\". Tafadhali angalia ripoti ifuatayo ya hitilafu: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Toleo hili la Programu halioani na Programu yako ya Nextcloud News. Tafadhali pata toleo jipya la programu ya habari na mfumo wa programu.</string>

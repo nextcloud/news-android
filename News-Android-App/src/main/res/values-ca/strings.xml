@@ -138,6 +138,7 @@
         <item quantity="other">Descarregats %d elements antics</item>
     </plurals>
     <string name="toast_no_more_downloads_available">No hi ha més elements disponibles</string>
+    <string name="toast_tts_not_available">No s\'ha pogut iniciar la conversió de text a veu. Comproveu el motor de síntesi de veu als paràmetres del dispositiu.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">S\'ha recuperat %d element fins ara …</item>
         <item quantity="other">S\'han recuperat %d elements fins ara …</item>
@@ -270,12 +271,12 @@
     <string name="content_desc_add_to_favorites">Afegeix a favorits</string>
     <string name="content_desc_remove_from_favorites">Suprimeix dels preferits</string>
     <string name="content_desc_show_password">Mostra la contrasenya</string>
-    <string name="content_desc_delete">Eliminar</string>
+    <string name="content_desc_delete">Suprimeix</string>
     <string name="content_desc_download">Baixa</string>
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Error</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Sembla com si la vostra aplicació de notícies no estigués instal·lada o activada al vostre servidor. Si us plau, seguiu aquestes instruccions per configurar-la primer al vostre servidor: %1$s</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Sembla que l\'aplicació Notícies no està instal·lada o activada al vostre servidor del Nextcloud. Aquesta aplicació per a l\'Android només funciona juntament amb aquella. Comproveu l\'adreça del servidor i instal·leu primer l\'aplicació Notícies al servidor, o demaneu-ho a l\'administrador o al proveïdor: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Alguna cosa ha fallat :(</string>
     <string name="login_dialog_text_zero_version_code">L\'aplicació de notícies de web ha retornat la versió \"0\". Si us plau, feu un cop d\'ull al següent informe d\'error: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Aquesta versió d\'aplicació no és compatible amb la vostra aplicació de notícies de Nextcloud. Si us plau, actualitzeu l\'aplicació de notícies i el seu marc de treball.</string>

@@ -281,7 +281,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Eroare</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Se pare că aplicația News nu este instalată sau activată pe server. Urmează mai întâi instrucțiunile de aici pentru a configura aplicația News pe server: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Ceva nu a funcționat :(</string>
     <string name="login_dialog_text_zero_version_code">Aplicația web News a returnat versiunea „0”. Consultă următorul raport de eroare: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Această versiune a aplicației nu este compatibilă cu aplicația Nextcloud News de pe server. Actualizează aplicația News și appframework.</string>

@@ -287,7 +287,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Klaida</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Panašu, kad naujienų programėlė nėra įdiegta ar aktyvuota jūsų serveryje. Atlikite instrukcijoje pateiktus veiksmus, kad įdiegtumėte programėlę savo serveryje:%1$s</string>
     <string name="login_dialog_text_something_went_wrong">Kažkas nutiko :(</string>
     <string name="login_dialog_text_zero_version_code">„Web News“ programėlė grąžino versiją „0“. Prašome peržvelgti pranešimą apie klaidas: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Ši programėlės versija nėra suderinama su jūsų „Nextcloud Naujienos“ programėle. „Atnaujinkite Naujienos“ programėlę ir programėlių sistemą (appframework).</string>

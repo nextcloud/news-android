@@ -1,3 +1,20 @@
+0.9.9.98
+---------------------
+
+- Dependency updates
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1753">!1753 - Honor the unread and
+  starred filters in search results (thanks to @NginxL)</a>
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1758">!1758 - Fix search for text
+  with special characters, duplicate search results and search in downloaded podcasts</a>
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1766">!1766 - Fix sync failing
+  when an article has no content (thanks to @k1n0b0n)</a>
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1768">!1768 - Fix text to speech
+  staying silent because installed speech engines were not found</a>
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1769">!1769 - "Marked as read"
+  message hides the search field</a>
+- Fixed - <a href="https://github.com/nextcloud/news-android/pull/1770">!1770 - Explain a missing
+  News app on login, don't save failed logins and fix crash when adding a feed</a>
+
 0.9.9.97
 ---------------------
 

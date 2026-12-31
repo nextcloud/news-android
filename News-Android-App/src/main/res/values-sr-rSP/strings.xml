@@ -205,7 +205,6 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Greška</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Izgleda da aplikacija Vesti nije instalirana ili aktivirana na serveru. Pratite uputstva odavde da prvo podesite aplikaciju Vesti na serveru: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Nešto je pošlo naopako :(</string>
     <string name="login_dialog_text_zero_version_code">Aplikacija Vesti je vratila verziju \"0\". Pogledajte sledeći izveštaj o grešci: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Verzija ove aplikacije nije usklađena sa aplikacijom Nekstklaud Vesti. Ažurirajte aplikaciju i njen radni okvir.</string>

@@ -1,0 +1,7 @@
+- Dependency updates
+- Fixed - !1753 - Search ignores unread/starred filter (thanks to @NginxL)
+- Fixed - !1758 - Search with special characters, duplicate results
+- Fixed - !1766 - Sync fails if an article has no content (thanks to @k1n0b0n)
+- Fixed - !1768 - Text to speech stays silent
+- Fixed - !1769 - "Marked as read" message hides search field
+- Fixed - !1770 - Explain missing News app on login, fix crash when adding a feed

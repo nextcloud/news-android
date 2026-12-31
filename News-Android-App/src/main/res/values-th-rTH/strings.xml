@@ -2,17 +2,23 @@
 <resources>
 
     <string name="auto_sync_string">ซิงค์อัตโนมัติ</string>
+    <string name="title_activity_sync_interval_selector">ช่วงเวลาการซิงค์</string>
     <string name="empty_view_content">ไม่มีรายการที่นี่</string>
     <string name="empty_view_content_action">ดึงลงเพื่อรีเฟรช</string>
+    <string name="toast_GettingMoreItems">เริ่มดาวน์โหลดรายการเพิ่มเติมแล้ว โปรดรอสักครู่ …</string>
     <string name="no_wifi_available">ไม่ได้เชื่อมต่อ WiFi</string>
+    <string name="do_you_want_to_download_without_wifi">คุณต้องการดาวน์โหลดรูปภาพโดยไม่ใช้การเชื่อมต่อ Wi-Fi หรือไม่</string>
     <string name="current_version">คุณกำลังใช้รุ่น %s</string>
     <string name="widget_header">Nextcloud ข่าว</string>
+    <string name="message_bar_scroll_top">โหลดใหม่และเลื่อนไปด้านบนสุด</string>
     <plurals name="message_bar_new_articles_available">
         <item quantity="other">มี %d รายการใหม่</item>
     </plurals>
     <string name="message_bar_reload">โหลดใหม่</string>
     <string name="allUnreadFeeds">รายการที่ยังไม่ได้อ่านทั้งหมด</string>
+    <string name="allItems">บทความในเครื่องทั้งหมด</string>
     <string name="starredFeeds">รายการที่ติดดาว</string>
+    <string name="downloadedPodcasts">พอดแคสต์ที่ดาวน์โหลดแล้ว</string>
     <string name="title_activity_new_feed">เพิ่มฟีดใหม่</string>
 
     <string name="menu_update">รีเฟรช</string>
@@ -20,10 +26,13 @@
     <string name="menu_StartImageCaching">ดาวน์โหลดรูปภาพ</string>
     <string name="menu_downloadMoreItems">ดาวน์โหลดรายการเพิ่มเติม</string>
 
+    <string name="tv_showing_cached_version">กำลังแสดงเวอร์ชันที่แคชไว้</string>
+
     <!-- Action Bar Items -->
     <string name="action_starred">ติดดาวแล้ว</string>
     <string name="action_read">อ่านแล้ว</string>
     <string name="action_playPodacst">เล่นพอดคาสต์</string>
+    <string name="action_removePodcast">ลบสื่อพอดแคสต์</string>
     <string name="action_openInBrowser">เปิดในเว็บเบราว์เซอร์</string>
     <string name="action_Share">แชร์</string>
     <string name="action_login">การตั้งค่าเซิร์ฟเวอร์</string>
@@ -31,8 +40,13 @@
     <string name="action_settings">การตั้งค่า</string>
     <string name="action_sync_settings">การตั้งค่าการซิงค์</string>
     <string name="action_add_new_feed">เพิ่มฟีดใหม่</string>
+    <string name="action_add_new_folder">เพิ่มโฟลเดอร์ใหม่</string>
     <string name="action_textToSpeech">อ่านออก</string>
     <string name="action_search">ค้นหา</string>
+    <string name="action_download_articles_offline">ดาวน์โหลดบทความไว้อ่านออฟไลน์</string>
+    <!-- notifications -->
+    <string name="notification_download_articles_offline">กำลังดาวน์โหลดบทความสำหรับใช้งานออฟไลน์</string>
+    <string name="notification_download_images_offline">กำลังดาวน์โหลดรูปภาพสำหรับใช้งานออฟไลน์</string>
     <plurals name="notification_new_items_ticker">
         <item quantity="other">คุณมี %d รายการใหม่ที่ยังไม่ได้อ่าน</item>
     </plurals>
@@ -43,6 +57,10 @@
     <!-- Add new feed -->
     <string name="hint_feed_url">URL ฟีด</string>
     <string name="action_add_feed">เพิ่มฟีด</string>
+    <string name="import_opml">นำเข้า OPML</string>
+    <string name="export_opml">ส่งออก OPML</string>
+
+
     <!-- String related to NewsDetail-ContextMenu Items -->
     <string name="action_img_download">ดาวน์โหลดรูปภาพ</string>
     <string name="action_img_sharelink">แชร์ลิงก์รูปภาพ</string>
@@ -51,6 +69,8 @@
     <string name="action_link_share">แชร์ลิงก์</string>
     <string name="action_link_open">เปิดลิงก์ในเบราว์เซอร์</string>
     <string name="action_link_copy">คัดลอกลิงก์</string>
+    <string name="toast_img_download_wait">กำลังดาวน์โหลด โปรดรอสักครู่ …</string>
+    <string name="toast_img_saved">บันทึกรูปภาพแล้ว</string>
     <string name="toast_img_notwriteable">เขียนรูปภาพล้มเหลว</string>
     <string name="toast_copied_to_clipboard">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
     <string name="error_download_failed">ดาวน์โหลดล้มเหลว</string>
@@ -60,28 +80,65 @@
     <!-- Strings related to NewsReaderListDialogFragment (Rename/Remove Feed) -->
     <string name="action_feed_remove">ลบฟีด</string>
     <string name="action_feed_rename">เปลี่ยนชื่อฟีด</string>
+    <string name="action_feed_move">ย้ายฟีด</string>
+    <string name="action_feed_notification_settings">การตั้งค่าการแจ้งเตือน</string>
+    <string name="action_feed_open_in">การตั้งค่าการเปิดใน</string>
+    <string name="action_feed_open_in_general_setting">ใช้การตั้งค่าทั่วไป</string>
+    <string name="action_feed_open_in_detailed_view">มุมมองรายละเอียด</string>
     <string name="feed_remove_button">ลบออก</string>
     <string name="feed_rename_button">เปลี่ยนชื่อ</string>
     <string name="confirm_feed_remove">คุณต้องการลบฟีดนี้หรือไม่? หากลบแล้วจะกู้คืนไม่ได้!</string>
+    <string name="feed_move_list_description">เลือกโฟลเดอร์ที่จะย้ายฟีดเข้าไป</string>
+    <string name="move_feed_root_folder">โฟลเดอร์ราก</string>
+
+
+    <!-- Strings related to FolderOptionsDialogFragment (Rename/Remove folder) -->
+    <string name="action_folder_remove">นำโฟลเดอร์ออก</string>
     <string name="action_folder_rename">เปลี่ยนชื่อโฟลเดอร์</string>
     <string name="folder_remove_button">ลบออก</string>
     <string name="folder_rename_button">เปลี่ยนชื่อ</string>
+    <string name="confirm_folder_remove">คุณต้องการนำโฟลเดอร์นี้ออกจริงหรือไม่ การดำเนินการนี้ไม่สามารถเลิกทำได้!</string>
+
+    <!-- Strings related to NewsReaderListDialogFragment (Notification Settings) -->
+    <string name="notification_feed_unique">รับการแจ้งเตือนแยกสำหรับฟีดนี้</string>
+    <string name="notification_feed_default">ฟีดทั้งหมดที่ใช้การตั้งค่าเริ่มต้นจะแสดงในการแจ้งเตือนเดียว</string>
+    <string name="notification_feed_none">ไม่แจ้งเตือนเลย</string>
+
     <!-- Strings related to AddFolderDialogFragment (Add Folder) -->
     <string name="folder_add_button">เพิ่ม</string>
     <string name="hint_folder_name">ชื่อโฟลเดอร์</string>
+    <string name="folder_already_exists">มีโฟลเดอร์นี้อยู่แล้ว</string>
+
+    <!-- Strings related to login -->
+    <string name="login_manual">เข้าสู่ระบบด้วยตนเอง</string>
+    <string name="login_sso">เข้าสู่ระบบด้วยแอป Nextcloud Files</string>
     <string name="pref_title_username">ชื่อผู้ใช้</string>
     <string name="pref_title_password">รหัสผ่าน</string>
     <string name="pref_title_owncloudRootPath">ที่อยู่รากของ Nextcloud</string>
     <string name="pref_default_owncloudRootPath">https://1.2.3.4/nextcloud</string>
 
     <string name="action_sign_in_short">เข้าสู่ระบบ</string>
+    <string name="login_progress_signing_in">กำลังลงชื่อเข้าใช้ …</string>
     <!-- <string name="error_incorrect_password">Incorrect password</string> -->
     <string name="error_field_required">ต้องใส่ข้อมูลในช่องนี้</string>
+    <string name="error_invalid_url">URL ไม่ถูกต้อง</string>
+
+    <!--Snackbar Messages -->
+    <plurals name="marked_as_read_message">
+        <item quantity="other">ทำเครื่องหมายว่าอ่านแล้ว %d รายการ</item>
+    </plurals>
+
     <!-- Toast Messages -->
     <plurals name="toast_downloaded_x_items">
         <item quantity="other">ดาวน์โหลด %d รายการเก่าแล้ว</item>
     </plurals>
     <string name="toast_no_more_downloads_available">ไม่มีรายการเพิ่มเติม</string>
+    <string name="toast_tts_not_available">ไม่สามารถเริ่มการอ่านออกเสียงข้อความได้ โปรดตรวจสอบเครื่องมืออ่านออกเสียงในการตั้งค่าอุปกรณ์ของคุณ</string>
+    <plurals name="fetched_items_so_far">
+        <item quantity="other">ดึงมาแล้ว %d รายการ …</item>
+    </plurals>
+
+
     <!-- Strings related to Settings -->
     <string name="title_activity_settings">การตั้งค่า</string>
     <string name="cache_is_cleared">ล้างแคชแล้ว!</string>
@@ -91,8 +148,23 @@
     <string name="pref_header_general">ทั่วไป</string>
     <string name="pref_title_general_sort_order">เรียงลำดับรายการ</string>
 
+    <string name="pref_general_sort_order_new_old">ใหม่ → เก่า</string>
+    <string name="pref_general_sort_order_old_new">เก่า → ใหม่</string>
+
+    <string name="pref_rename_action_swipe_right">การทำงานเมื่อปัดไปทางขวา</string>
+    <string name="pref_rename_action_swipe_left">การทำงานเมื่อปัดไปทางซ้าย</string>
+
+    <string name="pref_title_general_search_in">ค้นหาใน</string>
+
+    <string name="pref_title_tts_settings">โปรแกรมอ่านออกเสียงและเสียงพูด</string>
+    <string name="pref_summary_tts_settings">เปิดการตั้งค่าระบบเพื่อเลือกโปรแกรมและเสียงพูดที่ใช้อ่านบทความออกเสียง</string>
+
     <string name="pref_general_search_in_title">ชื่อเรื่อง</string>
+    <string name="pref_general_search_in_body">เนื้อหา</string>
+    <string name="pref_general_search_in_both">ทั้งชื่อเรื่องและเนื้อหา</string>
+
     <string name="dialog_clearing_cache">กำลังล้างแคช</string>
+    <string name="dialog_clearing_cache_please_wait">กำลังล้างแคช โปรดรอสักครู่ …</string>
     <string name="reset_cache_unsaved_changes">มีการเปลี่ยนแปลงที่ไม่ได้ซิงโครไนซ์ คุณต้องการรีเซ็ตแคชต่อไปหรือไม่?</string>
     <string name="warning">คำเตือน</string>
     <string name="pref_title_AutoSyncOnStart">ซิงค์ตอนเริ่มระบบ</string>
@@ -100,6 +172,11 @@
     <string name="pref_title_DisableHostnameVerification">ปิดใช้งานการตรวจสอบชื่อโฮสต์</string>
     <string name="pref_title_NavigateWithVolumeButtons">นำทางด้วยปุ่มปรับระดับเสียง</string>
     <string name="pref_title_MarkAsReadWhileScrolling">ทำเครื่องหมายว่าอ่านขณะที่เลื่อน</string>
+    <string name="pref_title_SyncWhenScrolledToBottom">ซิงค์เมื่อเลื่อนถึงด้านล่างสุด</string>
+    <string name="pref_title_ShowFastActions">เปิดใช้ฟังก์ชันเข้าถึงด่วน</string>
+    <string name="pref_title_OpenInBrowserDirectly">ข้ามมุมมองรายละเอียดและเปิดบทความในเบราว์เซอร์</string>
+    <string name="pref_title_BackButtonOpensDrawer">ปุ่มย้อนกลับเปิดลิ้นชักเมนู</string>
+
     <!-- MemorizingTrustManager -->
     <string name="mtm_accept_cert">ยอมรับใบรับรองที่ไม่รู้จักหรือไม่</string>
     <string name="mtm_decision_always">เสมอ</string>
@@ -110,30 +187,81 @@
     <!-- Podcast -->
     <string name="no_podcast_selected">ไม่ได้เลือกพอดคาสต์</string>
     <string name="no_chapters_available">ไม่มีบทที่สามารถใช้ได้</string>
-    <string name="dialog_podcast_remove_title">คุณแน่ใจหรือไม่?</string>
-    <string name="dialog_podcast_remove_confirm">ลบออก</string>
+    <string name="exit_playback">ออกจากเครื่องเล่น</string>
+    <string name="podcast_playback_speed_dialog_title">ความเร็วในการเล่น</string>
+    <string name="notification_downloading_podcast_title">กำลังดาวน์โหลดพอดแคสต์</string>
+    <string name="dialog_podcast_remove_title">คุณแน่ใจหรือไม่</string>
+    <string name="dialog_podcast_remove_body">คุณต้องการนำสื่อที่ดาวน์โหลดของ %1$s ออกหรือไม่</string>
+    <string name="dialog_podcast_status_failed">นำสื่อของ %1$s ออกไม่สำเร็จ</string>
+    <string name="dialog_podcast_status_success">นำสื่อของ %1$s ออกแล้ว</string>
+    <string name="dialog_podcast_remove_confirm">นำออก</string>
 
     <!-- Settings for About -->
     <string name="pref_header_about">เกี่ยวกับ</string>
     <string name="pref_license">สัญญาอนุญาต</string>
+    <string name="pref_license_summary">GNU Affero General Public License (AGPL) เวอร์ชัน 3</string>
+    <string name="pref_report_issue">รายงานปัญหา</string>
+    <string name="pref_report_issue_summary">ต้องมีบัญชี GitHub (ฟรี)</string>
+    <string name="pref_contribute">ร่วมสนับสนุน!</string>
+    <string name="pref_contribute_summary">รับซอร์สโค้ด</string>
     <string name="pref_privacy">ความเป็นส่วนตัว</string>
+    <string name="pref_privacy_summary">นโยบายความเป็นส่วนตัวของ Nextcloud News Android</string>
+    <string name="pref_news_policy">ติดต่อเรา / นโยบายข่าว</string>
+    <string name="pref_news_policy_summary">นโยบายข่าว Nextcloud News Android / ติดต่อเรา</string>
+    <string name="pref_version">แอป Nextcloud News สำหรับ Android</string>
+
+
     <!-- Settings for Display -->
     <string name="pref_header_display">การแสดงผล</string>
     <string name="pref_title_app_theme">ธีม</string>
     <string name="pref_title_feed_list_layout">รูปแบบรายการฟีด</string>
     <string name="pref_title_font_size">ขนาดตัวอักษร</string>
+    <string name="pref_display_browser">เบราว์เซอร์</string>
+
+
+    <string name="pref_display_news_detail_actionbar_icons_title">ไอคอนการดำเนินการ (มุมมองรายละเอียด)</string>
+
     <string name="pref_display_apptheme_auto">ค่าเริ่มต้นของระบบ</string>
     <string name="pref_display_apptheme_light">สว่าง</string>
     <string name="pref_display_apptheme_dark">มืด</string>
+
+    <string name="pref_oled_mode">พื้นหลังสีดำ</string>
+    <string name="pref_oled_mode_summary">สำหรับธีมสีเข้มบนหน้าจอ OLED</string>
+
+    <string name="pref_detailed_view_zoom">การซูมในมุมมองรายละเอียด</string>
+    <string name="pref_detailed_view_zoom_summary">เปิดใช้การซูมเนื้อหาในมุมมองรายละเอียด</string>
+
+    <string name="pref_external_player">เครื่องเล่นภายนอก</string>
+    <string name="pref_external_player_summary">เล่นพอดแคสต์ในแอปสื่อเริ่มต้นของคุณ</string>
+
+    <string name="pref_display_browser_cct">Chrome-Custom-Tabs ในตัว</string>
+    <string name="pref_display_browser_built_in">เบราว์เซอร์ในตัว</string>
+    <string name="pref_display_browser_external">เบราว์เซอร์ภายนอก</string>
+
+    <string name="pref_display_feed_list_layout_headline_thumbnails">ภาพขนาดย่อ (เฉพาะพาดหัว)</string>
+    <string name="pref_display_feed_list_layout_thumbnails">ภาพขนาดย่อ</string>
+    <string name="pref_display_feed_list_layout_simple_text">ข้อความแบบง่าย</string>
+    <string name="pref_display_feed_list_layout_headlines">พาดหัวข่าว</string>
+    <string name="pref_display_feed_list_layout_full_text">ข้อความฉบับเต็ม</string>
+    <string name="pref_display_feed_list_layout_web_layout">เค้าโครงแบบเว็บ</string>
+    <string name="pref_display_feed_list_layout_card_view">มุมมองการ์ด</string>
 
     <!-- font size scaling definitions -->
     <string name="pref_display_font_size_s">เล็ก</string>
     <string name="pref_display_font_size_d">ค่าเริ่มต้น</string>
     <string name="pref_display_font_size_l">ใหญ่</string>
+    <string name="pref_display_font_size_xl">ใหญ่พิเศษ</string>
+
     <string name="content_desc_play">เล่น</string>
     <string name="content_desc_pause">หยุดชั่วคราว</string>
-    <string name="content_desc_forward">ส่งต่อ</string>
+    <string name="content_desc_playback_speed">ความเร็วในการเล่น</string>
+    <string name="content_desc_rewind">กรอกลับ</string>
+    <string name="content_desc_forward">กรอไปข้างหน้า</string>
+    <string name="content_desc_expand">ขยาย</string>
     <string name="content_desc_collapse">ย่อ</string>
+    <string name="content_desc_mark_as_read">ทำเครื่องหมายว่าอ่านแล้ว</string>
+    <string name="content_desc_mark_as_unread">ทำเครื่องหมายว่ายังไม่อ่าน</string>
+    <string name="content_desc_tap_to_refresh">แตะเพื่อรีเฟรช</string>
     <string name="content_desc_add_to_favorites">เพิ่มในรายการโปรด</string>
     <string name="content_desc_remove_from_favorites">เอาออกจากรายการโปรด</string>
     <string name="content_desc_show_password">แสดงรหัสผ่าน</string>
@@ -142,8 +270,15 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">ข้อผิดพลาด</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">ดูเหมือนว่ายังไม่ได้ติดตั้งหรือเปิดใช้แอปข่าวบนเซิร์ฟเวอร์ Nextcloud ของคุณ แอป Android นี้ทำงานร่วมกับแอปดังกล่าวเท่านั้น โปรดตรวจสอบที่อยู่เซิร์ฟเวอร์และติดตั้งแอปข่าวบนเซิร์ฟเวอร์ของคุณก่อน หรือขอให้ผู้ดูแลระบบหรือผู้ให้บริการดำเนินการให้: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">เกิดข้อผิดพลาดบางอย่าง :(</string>
+    <string name="login_dialog_text_zero_version_code">แอปข่าวบนเว็บส่งคืนเวอร์ชัน \"0\" โปรดดูรายงานข้อบกพร่องต่อไปนี้: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
+    <string name="login_dialog_text_not_compatible">แอปเวอร์ชันนี้เข้ากันไม่ได้กับแอป Nextcloud News ของคุณ โปรดอัปเกรดแอปข่าวและ appframework</string>
     <string name="login_dialog_title_security_warning">คำเตือนความปลอดภัย</string>
+    <string name="login_dialog_text_security_warning">คุณไม่ได้ใช้ HTTPS ซึ่งแนะนำอย่างยิ่งให้ใช้ ผู้โจมตีอาจดักข้อมูลการรับส่งของคุณและเข้าถึงข้อมูลที่ละเอียดอ่อนบางอย่างได้ (เช่น รหัสผ่านของคุณ)</string>
+    <string name="login_dialog_select_account_unknown_error_toast">เกิดข้อผิดพลาดบางอย่าง โปรดลองอีกครั้ง</string>
+
+
     <!-- Data & Sync -->
     <string name="pref_header_data_sync">ข้อมูลและการซิงค์</string>
     <string name="pref_title_clearCache">ล้างแคช</string>
@@ -156,8 +291,22 @@
     <string name="pref_data_sync_image_cache_ask">ถามเมื่อไม่ได้เชื่อมต่อกับ WiFi</string>
 
     <string name="array_sync_interval_min_0">ไม่เคย</string>
+    <string name="array_sync_interval_min_5">5 นาที</string>
+    <string name="array_sync_interval_min_15">15 นาที</string>
     <string name="array_sync_interval_min_30">30 นาที</string>
+    <string name="array_sync_interval_min_45">45 นาที</string>
     <string name="array_sync_interval_hour_1">1 ชั่วโมง</string>
+    <string name="array_sync_interval_hour_2">2 ชั่วโมง</string>
+    <string name="array_sync_interval_hour_3">3 ชั่วโมง</string>
+    <string name="array_sync_interval_hour_6">6 ชั่วโมง</string>
+    <string name="array_sync_interval_hour_12">12 ชั่วโมง</string>
+    <string name="array_sync_interval_hour_24">24 ชั่วโมง</string>
     <string name="switch_account">สลับบัญชี</string>
     
+    <string name="successfully_exported">ส่งออกสำเร็จไปยัง:</string>
+    <string name="opml_export">การส่งออก OPML</string>
+    <string name="parsing_opml">กำลังแยกวิเคราะห์ OPML</string>
+    <string name="please_wait">โปรดรอสักครู่ …</string>
+    <string name="interval_sync_title">การซิงค์ตามช่วงเวลา</string>
+
     </resources>

@@ -148,6 +148,7 @@
         <item quantity="other">Скачано %d старых статей</item>
     </plurals>
     <string name="toast_no_more_downloads_available">Больше нет доступных статей</string>
+    <string name="toast_tts_not_available">Не удалось запустить синтез речи. Проверьте модуль синтеза речи в настройках устройства.</string>
     <plurals name="fetched_items_so_far">
         <item quantity="one">Получена %d статья…</item>
         <item quantity="few">Получено %d статьи…</item>
@@ -287,7 +288,7 @@
 
     <!-- Login Dialog -->
     <string name="login_dialog_title_error">Ошибка</string>
-    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Похоже, приложение «Новости» не установлено или не активировано на вашем сервере. Сначала установите его, следуя инструкции: %1$s</string>
+    <string name="login_dialog_text_news_app_not_installed_on_server" formatted="true">Похоже, на вашем сервере Nextcloud не установлено или не включено приложение «Новости», а это приложение для Android работает только вместе с ним. Проверьте адрес сервера и установите «Новости» на сервер или попросите об этом администратора или провайдера: %1$s</string>
     <string name="login_dialog_text_something_went_wrong">Что-то пошло не так :(</string>
     <string name="login_dialog_text_zero_version_code">Веб-версия приложения «Новости» вернула версию «0». Подробности смотрите в отчёте об ошибке: https://github.com/nextcloud/news/issues/5#issuecomment-242883795</string>
     <string name="login_dialog_text_not_compatible">Эта версия приложения несовместима с вашим серверным приложением «Новости». Обновите приложение «Новости» и appframework.</string>
