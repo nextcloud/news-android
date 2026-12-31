@@ -30,10 +30,10 @@
     <string name="tv_showing_cached_version">Visar den cachelagrade versionen</string>
 
     <!-- Action Bar Items -->
-    <string name="action_starred">Stjärnmärkt</string>
-    <string name="action_read">Läst</string>
+    <string name="action_starred">Favoritmarkerade</string>
+    <string name="action_read">Läsa</string>
     <string name="action_playPodacst">Spela upp podd</string>
-    <string name="action_removePodcast">Ta bort nedladdade poddmedia</string>
+    <string name="action_removePodcast">Ta bort hämtade poddfiler</string>
     <string name="action_openInBrowser">Öppna i webbläsaren</string>
     <string name="action_Share">Dela</string>
     <string name="action_login">Serverinställningar</string>
@@ -85,7 +85,7 @@
     <string name="action_feed_rename">Flytta flödet</string>
     <string name="action_feed_move">Flytta flödet</string>
     <string name="action_feed_notification_settings">Aviseringsinställningar</string>
-    <string name="action_feed_open_in">Inställningar för öppning</string>
+    <string name="action_feed_open_in">Inställningar för var länkar öppnas</string>
     <string name="action_feed_open_in_general_setting">Använd den allmänna inställningen</string>
     <string name="action_feed_open_in_detailed_view">Detaljerad vy</string>
     <string name="feed_remove_button">Ta bort</string>
@@ -308,7 +308,7 @@
     <string name="array_sync_interval_hour_24">24 timmar</string>
     <string name="switch_account">Växla konto</string>
     
-    <string name="successfully_exported">Exporten sparades till:</string>
+    <string name="successfully_exported">Exporterat till:</string>
     <string name="opml_export">Tolkar OPML</string>
     <string name="parsing_opml">Tolkar OPML</string>
     <string name="please_wait">Vänta …</string>
