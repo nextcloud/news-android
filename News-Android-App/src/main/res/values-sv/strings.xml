@@ -262,7 +262,7 @@
     <string name="content_desc_pause">Pausa</string>
     <string name="content_desc_playback_speed">Uppspelningshastighet</string>
     <string name="content_desc_rewind">Spola bakåt</string>
-    <string name="content_desc_forward">Fäll ut</string>
+    <string name="content_desc_forward">Vidarebefordra</string>
     <string name="content_desc_expand">Fäll ut</string>
     <string name="content_desc_collapse">Fäll ihop</string>
     <string name="content_desc_mark_as_read">Markera som läst</string>
