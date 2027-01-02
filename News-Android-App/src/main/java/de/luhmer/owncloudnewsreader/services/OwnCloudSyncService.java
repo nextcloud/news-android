@@ -42,10 +42,6 @@ public class OwnCloudSyncService extends Service {
 
     public static boolean isSyncRunning() {
         Log.d(TAG, "isSyncRunning() called");
-        //return syncRunning;
-        if(sSyncAdapter != null) {
-            return sSyncAdapter.syncRunning;
-        }
-        return false;
+        return SyncWorker.isSyncRunning();
     }
 }

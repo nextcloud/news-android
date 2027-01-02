@@ -16,10 +16,10 @@ import de.luhmer.owncloudnewsreader.NewsReaderListFragment;
 import de.luhmer.owncloudnewsreader.PodcastFragmentActivity;
 import de.luhmer.owncloudnewsreader.SettingsActivity;
 import de.luhmer.owncloudnewsreader.SettingsFragment;
-import de.luhmer.owncloudnewsreader.authentication.OwnCloudSyncAdapter;
 import de.luhmer.owncloudnewsreader.database.DatabaseConnectionOrm;
 import de.luhmer.owncloudnewsreader.helper.NextcloudGlideModule;
 import de.luhmer.owncloudnewsreader.services.SyncItemStateService;
+import de.luhmer.owncloudnewsreader.services.SyncWorker;
 import de.luhmer.owncloudnewsreader.widget.WidgetProvider;
 
 /**
@@ -46,7 +46,8 @@ public interface AppComponent {
     void injectFragment(AddFolderDialogFragment fragment);
 
     void injectService(SyncItemStateService service);
-    void injectService(OwnCloudSyncAdapter ownCloudSyncAdapter);
+
+    void injectWorker(SyncWorker worker);
 
     void injectWidget(WidgetProvider widgetProvider);
 
